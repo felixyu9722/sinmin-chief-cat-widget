@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>首席监工 · 奶牛猫巡逻互动条</title>
+  <style>
+    :root, [data-theme="light"] {
+      --bg: #fdfcf7;
+      --border: #e5e0d3;
+      --floor: #d6cfc0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --pill-bg: #ffffff;
+      --pill-border: #dfd8c8;
+      --bubble-bg: #0f3d3e;
+      --bubble-text: #f8fafc;
+      --accent: #0d9488;
+      --prop-opacity: 0.72;
+    }
+    [data-theme="dark"] {
+      --bg: #111827;
+      --border: rgba(148, 163, 184, 0.22);
+      --floor: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --pill-bg: rgba(30, 41, 59, 0.85);
+      --pill-border: rgba(148, 163, 184, 0.25);
+      --bubble-bg: #0d9488;
+      --bubble-text: #ffffff;
+      --accent: #22d3ee;
+      --prop-opacity: 0.85;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    }
+
+    .stage {
+      width: 100%;
+      height: 100vh;
+      min-height: 120px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* Subtle dot grid texture */
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(var(--floor) 1px, transparent 1px);
+      background-size: 20px 20px;
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    /* Top bar: title + compact pills */
+    .hud {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .title-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      pointer-events: auto;
+    }
+    .title-chip .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      pointer-events: auto;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    /* Floor Track */
+    .floor-line {
+      position: absolute;
+      bottom: 18px;
+      left: 14px;
+      right: 14px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--floor) 8%, var(--floor) 92%, transparent);
+      border-radius: 2px;
+    }
+
+    /* Background Mini Desk Props (echoing YU SIR's Gear Kit!) */
+    .props {
+      position: absolute;
+      bottom: 19px;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      padding: 0 6%;
+      pointer-events: none;
+      opacity: var(--prop-opacity);
+      font-size: 16px;
+    }
+    .prop-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 700;
+      gap: 1px;
+    }
+    .prop-item .em { font-size: 17px; filter: saturate(0.9); }
+
+    /* Paw Prints Trail */
+    .paw {
+      position: absolute;
+      bottom: 16px;
+      font-size: 10px;
+      opacity: 0.55;
+      pointer-events: none;
+      animation: pawFade 2.6s ease forwards;
+      z-index: 3;
+    }
+    @keyframes pawFade {
+      0% { opacity: 0.55; transform: scale(0.95); }
+      100% { opacity: 0; transform: scale(0.75); }
+    }
+
+    /* Floating Reactions */
+    .fx {
+      position: absolute;
+      font-size: 14px;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 18;
+      animation: floatUp 1.3s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-38px) scale(1.15); }
+    }
+
+    /* Speech Bubble */
+    .bubble {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      background: var(--bubble-bg);
+      color: var(--bubble-text);
+      padding: 6px 13px;
+      border-radius: 12px;
+      font-size: 12.2px;
+      font-weight: 700;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .bubble.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+    .bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 5px 5px 0 5px;
+      border-style: solid;
+      border-color: var(--bubble-bg) transparent transparent transparent;
+    }
+
+    /* ==================== THE COW CAT ACTOR ==================== */
+    .cat-actor {
+      position: absolute;
+      bottom: 14px;
+      left: 40px;
+      width: 92px;
+      height: 70px;
+      cursor: pointer;
+      z-index: 10;
+      will-change: left, transform;
+      transform-origin: center bottom;
+    }
+
+    .cat-flip {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.18s ease;
+    }
+    .cat-actor.face-left .cat-flip { transform: scaleX(-1); }
+
+    .cat-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 3px 3px rgba(15, 23, 42, 0.16));
+    }
+
+    /* Animations: Walking */
+    .cat-actor.walking .body-bob {
+      animation: bodyBob 0.42s ease-in-out infinite;
+    }
+    .cat-actor.walking .leg-a {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: legSwingA 0.42s ease-in-out infinite;
+    }
+    .cat-actor.walking .leg-b {
+      transform-box: fill-box;
+      transform-origin: top center;
+      animation: legSwingB 0.42s ease-in-out infinite;
+    }
+    .cat-actor.walking .tail-wag {
+      transform-box: fill-box;
+      transform-origin: right bottom;
+      animation: tailWag 0.9s ease-in-out infinite;
+    }
+
+    /* Animations: Happy Petted */
+    .cat-actor.happy .body-bob {
+      animation: happyHop 0.35s ease-in-out 2;
+    }
+    .cat-actor.happy .tail-wag {
+      transform-box: fill-box;
+      transform-origin: right bottom;
+      animation: tailWagFast 0.25s ease-in-out infinite;
+    }
+
+    /* Animations: Sleeping */
+    .cat-actor.sleeping .body-bob {
+      animation: breathe 2.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .cat-actor.sleeping .eyes-open { opacity: 0; }
+    .cat-actor.sleeping .eyes-closed { opacity: 1; }
+    .eyes-closed { opacity: 0; }
+
+    /* Blinking while awake */
+    .cat-actor:not(.sleeping) .eye-blink {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: blinkEye 4.6s infinite;
+    }
+
+    @keyframes bodyBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+    @keyframes legSwingA { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+    @keyframes legSwingB { 0%,100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
+    @keyframes tailWag { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(14deg); } }
+    @keyframes tailWagFast { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(22deg); } }
+    @keyframes happyHop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @keyframes breathe { 0%,100% { transform: scaleY(0.86) translateY(8px); } 50% { transform: scaleY(0.92) translateY(6px); } }
+    @keyframes blinkEye { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+  </style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <!-- Top HUD -->
+  <div class="hud">
+    <div class="title-chip">
+      <span class="dot"></span>
+      <span>首席监工巡逻中 · 点我互动</span>
+    </div>
+    <div class="controls">
+      <span class="pill" id="pet-count" onclick="petCat()">🐾 摸猫 0</span>
+      <button class="pill" id="sleep-btn" onclick="toggleSleep()">💤 小睡</button>
+      <button class="pill" id="snd-btn" onclick="toggleSound()">🔇</button>
+      <button class="pill" id="theme-btn" onclick="toggleTheme()">🌙</button>
+    </div>
+  </div>
+
+  <!-- YU SIR Desk Props along the floor -->
+  <div class="props">
+    <div class="prop-item"><span class="em">💻</span><span>&lt;/&gt;</span></div>
+    <div class="prop-item"><span class="em">💾</span><span>1.44MB</span></div>
+    <div class="prop-item"><span class="em">🧴</span><span>风油</span></div>
+    <div class="prop-item"><span class="em">☕</span><span>续命咖啡</span></div>
+    <div class="prop-item"><span class="em">🎙️</span><span>开麦</span></div>
+  </div>
+
+  <!-- Floor line -->
+  <div class="floor-line"></div>
+
+  <!-- Floating Speech Bubble -->
+  <div class="bubble" id="bubble">喵～ 欢迎来到 YU SIR 的电脑资讯教学总站！</div>
+
+  <!-- Animated Cow Cat SVG ("首席监工" wearing glasses!) -->
+  <div class="cat-actor walking" id="cat" onclick="petCat()" title="点击摸摸首席监工！">
+    <div class="cat-flip">
+      <svg class="cat-svg" viewBox="0 0 110 80" xmlns="http://www.w3.org/2000/svg">
+        <!-- Back Tail -->
+        <path class="tail-wag" d="M24 50 C 8 44, 6 24, 18 20 C 21 19, 23 22, 20 25 C 14 29, 16 40, 28 45 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+        <circle cx="18" cy="22" r="3" fill="#ffffff"/>
+
+        <!-- Back Legs (Layer B) -->
+        <rect class="leg-b" x="28" y="54" width="9" height="17" rx="4.5" fill="#1e293b"/>
+        <ellipse class="leg-b" cx="32.5" cy="69" rx="5.2" ry="3.2" fill="#ffffff" stroke="#1e293b" stroke-width="1"/>
+        <rect class="leg-b" x="56" y="54" width="9" height="17" rx="4.5" fill="#1e293b"/>
+        <ellipse class="leg-b" cx="60.5" cy="69" rx="5.2" ry="3.2" fill="#ffffff" stroke="#1e293b" stroke-width="1"/>
+
+        <!-- Body Group -->
+        <g class="body-bob">
+          <!-- Torso (White base + Black tuxedo saddle) -->
+          <ellipse cx="47" cy="49" rx="25" ry="15" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+          <path d="M26 43 C 30 33, 52 31, 63 40 C 56 47, 36 52, 25 49 Z" fill="#1e293b"/>
+          <circle cx="44" cy="45" r="5" fill="#1e293b"/>
+
+          <!-- Front Legs (Layer A) -->
+          <rect class="leg-a" x="34" y="55" width="9.5" height="17" rx="4.7" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+          <rect class="leg-a" x="62" y="55" width="9.5" height="17" rx="4.7" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
+
+          <!-- Head Group -->
+          <g transform="translate(64, 15)">
+            <!-- Ears -->
+            <polygon points="4,16 1,1 14,9" fill="#1e293b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+            <polygon points="6,13 4,5 12,10" fill="#fda4af"/>
+            <polygon points="22,10 34,1 32,16" fill="#1e293b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
+            <polygon points="24,10 31,5 29,13" fill="#fda4af"/>
+
+            <!-- Face (White + Tuxedo cow mask) -->
+            <ellipse cx="18" cy="21" rx="18.5" ry="16" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
+            <path d="M1 19 C 3 6, 15 5, 16 16 C 12 19, 6 20, 1 19 Z" fill="#1e293b"/>
+            <path d="M21 16 C 22 5, 33 6, 35 19 C 30 20, 25 19, 21 16 Z" fill="#1e293b"/>
+
+            <!-- Open Eyes + Blink -->
+            <g class="eyes-open eye-blink">
+              <circle cx="11.5" cy="20" r="3.1" fill="#eab308" stroke="#0f172a" stroke-width="0.9"/>
+              <circle cx="12" cy="20" r="1.6" fill="#0f172a"/>
+              <circle cx="10.8" cy="18.8" r="0.8" fill="#ffffff"/>
+              <circle cx="24.5" cy="20" r="3.1" fill="#eab308" stroke="#0f172a" stroke-width="0.9"/>
+              <circle cx="25" cy="20" r="1.6" fill="#0f172a"/>
+              <circle cx="23.8" cy="18.8" r="0.8" fill="#ffffff"/>
+            </g>
+
+            <!-- Closed Sleeping Eyes -->
+            <g class="eyes-closed" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round">
+              <path d="M8.5 21 Q 11.5 24 14.5 21"/>
+              <path d="M21.5 21 Q 24.5 24 27.5 21"/>
+            </g>
+
+            <!-- Signature YU SIR Glasses! -->
+            <g fill="none" stroke="#334155" stroke-width="1.3">
+              <rect x="6.5" y="16" width="10" height="8" rx="3"/>
+              <rect x="19.5" y="16" width="10" height="8" rx="3"/>
+              <line x1="16.5" y1="20" x2="19.5" y2="20"/>
+              <line x1="1" y1="18.5" x2="6.5" y2="19.5"/>
+              <line x1="29.5" y1="19.5" x2="35" y2="18.5"/>
+            </g>
+
+            <!-- Nose & Cute Mouth -->
+            <polygon points="16.2,24.5 19.8,24.5 18,26.8" fill="#fb7185"/>
+            <path d="M18 26.8 Q 16 29.5 13.5 27.5 M18 26.8 Q 20 29.5 22.5 27.5" stroke="#1e293b" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+
+            <!-- Whiskers -->
+            <g stroke="#475569" stroke-width="0.9" stroke-linecap="round">
+              <line x1="-2" y1="24" x2="7" y2="25"/>
+              <line x1="-1" y1="28" x2="7" y2="27"/>
+              <line x1="29" y1="25" x2="38" y2="24"/>
+              <line x1="29" y1="27" x2="37" y2="28"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TIPS = [
+    '喵～ 写作业记得随时 Ctrl + S，避免“人生蓝屏”！',
+    '水瓶拧紧放桌下地面，远离电脑主机哦 💧',
+    '先自己思考 10 分钟，再带草稿聪明问 AI 🧠',
+    '离开电脑室前：登出账号 → 正常关机 → 椅子推进桌底！',
+    '遇到奇怪的“免费领皮肤 / TNG 红包”链接，一律不点！',
+    '20-20-20 护眼法：每 20 分钟远眺 20 秒，保护双眼 👀',
+    'AI 会一本正经胡编（幻觉），记得回课本核对！',
+    'Learn · Build · Ship —— 动手做出来才是最酷的！',
+    '遇到代码报错别慌，读懂红字行号就能修好它 💻',
+    '记得保持静音，有问题举手找 YU Sir 就好 🐾',
+    '本喵巡逻中：今天也要把想法变成真实作品哦 ✨',
+    '疲惫了？涂点风油、喝杯温水、伸个懒腰再战！'
+  ];
+
+  const stage = document.getElementById('stage');
+  const cat = document.getElementById('cat');
+  const bubble = document.getElementById('bubble');
+
+  let posX = 30;
+  let dir = 1; // 1 right, -1 left
+  let speed = 1.05;
+  let mode = 'walking'; // walking | happy | sleeping
+  let petCount = Number(localStorage.getItem('sinmin_cat_pets') || 0);
+  let soundOn = false;
+  let bubbleTimer = null;
+  let pawCooldown = 0;
+  let zzzCooldown = 0;
+  let audioCtx = null;
+
+  document.getElementById('pet-count').textContent = `🐾 摸猫 ${petCount}`;
+
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    document.getElementById('theme-btn').textContent = t === 'dark' ? '☀️' : '🌙';
+    localStorage.setItem('sinmin_cat_theme', t);
+  }
+  function toggleTheme() {
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  }
+  applyTheme(localStorage.getItem('sinmin_cat_theme') || 'light');
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById('snd-btn').textContent = soundOn ? '🔊' : '🔇';
+  }
+  function playMeow() {
+    if (!soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.12);
+      osc.frequency.exponentialRampToValueAtTime(480, audioCtx.currentTime + 0.28);
+      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.32);
+    } catch (e) {}
+  }
+
+  function setMode(m) {
+    mode = m;
+    cat.classList.remove('walking', 'happy', 'sleeping');
+    cat.classList.add(m);
+    document.getElementById('sleep-btn').textContent = m === 'sleeping' ? '🚶 巡逻' : '💤 小睡';
+  }
+
+  function showBubble(text, ms = 3600) {
+    bubble.textContent = text;
+    updateBubblePos();
+    bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+
+  function updateBubblePos() {
+    const sw = stage.clientWidth;
+    const center = posX + 46;
+    const clamped = Math.max(120, Math.min(sw - 120, center));
+    bubble.style.left = clamped + 'px';
+  }
+
+  function spawnFx(emoji, xOff = 46, yBottom = 64) {
+    const el = document.createElement('span');
+    el.className = 'fx';
+    el.textContent = emoji;
+    el.style.left = (posX + xOff + (Math.random() - 0.5) * 20) + 'px';
+    el.style.bottom = yBottom + 'px';
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 1350);
+  }
+
+  function spawnPaw() {
+    const el = document.createElement('span');
+    el.className = 'paw';
+    el.textContent = '🐾';
+    el.style.left = (posX + (dir === 1 ? 16 : 64)) + 'px';
+    stage.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+
+  function petCat() {
+    petCount++;
+    localStorage.setItem('sinmin_cat_pets', petCount);
+    document.getElementById('pet-count').textContent = `🐾 摸猫 ${petCount}`;
+    playMeow();
+    spawnFx('💖', 46, 62);
+    spawnFx('✨', 28, 56);
+    const tip = TIPS[Math.floor(Math.random() * TIPS.length)];
+    showBubble(tip, 3800);
+    setMode('happy');
+    setTimeout(() => { if (mode === 'happy') setMode('walking'); }, 1800);
+  }
+
+  function toggleSleep() {
+    if (mode === 'sleeping') {
+      setMode('walking');
+      showBubble('伸个懒腰，继续巡逻电脑室！🐾', 2400);
+    } else {
+      setMode('sleeping');
+      showBubble('Zzz... 首席监工打盹中，别忘了 Ctrl+S 哦～', 3000);
+    }
+  }
+
+  // Main Animation Loop
+  function tick() {
+    const maxX = Math.max(40, stage.clientWidth - 108);
+    if (mode === 'walking') {
+      posX += dir * speed;
+      if (posX >= maxX) {
+        posX = maxX; dir = -1; cat.classList.add('face-left');
+      } else if (posX <= 12) {
+        posX = 12; dir = 1; cat.classList.remove('face-left');
+      }
+      cat.style.left = posX + 'px';
+      pawCooldown++;
+      if (pawCooldown > 36) { pawCooldown = 0; spawnPaw(); }
+    } else if (mode === 'sleeping') {
+      zzzCooldown++;
+      if (zzzCooldown > 65) { zzzCooldown = 0; spawnFx('Zzz', 60, 56); }
+    }
+    if (bubble.classList.contains('show')) updateBubblePos();
+    requestAnimationFrame(tick);
+  }
+
+  // Initial friendly greeting
+  setTimeout(() => showBubble('喵～ 我是首席监工！点我抽一条 2027 小提醒 🐾', 3800), 700);
+  tick();
+</script>
+
+</body>
+</html>

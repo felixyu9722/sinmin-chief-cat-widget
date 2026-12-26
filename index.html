@@ -13,10 +13,9 @@
       --shelf-top: #eee5d3;
       --text: #1e293b;
       --muted: #64748b;
-      --pill-bg: rgba(255, 255, 255, 0.88);
+      --pill-bg: rgba(255, 255, 255, 0.9);
       --pill-border: #dfd4be;
       --accent: #0d9488;
-      --accent-soft: rgba(13, 148, 136, 0.12);
       --bubble-bg: #0f3d3e;
       --bubble-text: #f8fafc;
       --bar-bg: #e2e8f0;
@@ -33,7 +32,6 @@
       --pill-bg: rgba(30, 41, 59, 0.86);
       --pill-border: rgba(148, 163, 184, 0.26);
       --accent: #22d3ee;
-      --accent-soft: rgba(34, 211, 238, 0.14);
       --bubble-bg: #0d9488;
       --bubble-text: #ffffff;
       --bar-bg: rgba(255, 255, 255, 0.14);
@@ -48,7 +46,7 @@
     }
 
     .stage {
-      width: 100%; height: 100vh; min-height: 152px;
+      width: 100%; height: 100vh; min-height: 154px;
       background:
         radial-gradient(circle at 12% 16%, var(--glow) 0%, transparent 45%),
         linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
@@ -59,6 +57,7 @@
       user-select: none;
       transition: background 0.3s ease, border-color 0.3s ease;
     }
+    .stage.laser-on { cursor: crosshair; }
     .stage::before {
       content: ""; position: absolute; inset: 0; pointer-events: none;
       background-image: radial-gradient(var(--shelf) 1px, transparent 1px);
@@ -67,12 +66,12 @@
 
     /* ==================== TOP HUD ==================== */
     .hud {
-      position: absolute; top: 10px; left: 14px; right: 14px; z-index: 30;
+      position: absolute; top: 9px; left: 13px; right: 13px; z-index: 30;
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
       pointer-events: none;
     }
     .hud-left, .hud-right {
-      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: auto;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px; pointer-events: auto;
     }
 
     .status-pill {
@@ -80,7 +79,7 @@
       background: var(--pill-bg); backdrop-filter: blur(8px);
       border: 1px solid var(--pill-border);
       padding: 4px 11px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 800; color: var(--text);
+      font-size: 11.4px; font-weight: 800; color: var(--text);
       box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
     .live-dot {
@@ -90,38 +89,48 @@
     }
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.2); opacity: 0.7; }
+      50% { transform: scale(1.22); opacity: 0.65; }
     }
 
     .meter-chip {
       display: inline-flex; align-items: center; gap: 5px;
       background: var(--pill-bg); border: 1px solid var(--pill-border);
-      padding: 3px 9px; border-radius: 999px;
+      padding: 3px 8px; border-radius: 999px;
       font-size: 11px; font-weight: 700; color: var(--muted);
     }
-    .bar { width: 32px; height: 5px; border-radius: 999px; background: var(--bar-bg); overflow: hidden; }
+    .bar { width: 30px; height: 5px; border-radius: 999px; background: var(--bar-bg); overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
     .bf-food { background: linear-gradient(90deg, #f59e0b, #fb923c); }
     .bf-mood { background: linear-gradient(90deg, #ec4899, #10b981); }
 
     .btn-pill {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 4px 10px; border-radius: 999px;
+      padding: 4px 9px; border-radius: 999px;
       background: var(--pill-bg); backdrop-filter: blur(8px);
       border: 1px solid var(--pill-border);
-      color: var(--text); font-size: 11.4px; font-weight: 700;
+      color: var(--text); font-size: 11.2px; font-weight: 700;
       cursor: pointer; font-family: inherit;
       transition: all 0.14s ease;
     }
     .btn-pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
     .btn-pill:active { transform: scale(0.96); }
-    .btn-pill.icon { padding: 4px 8px; }
+    .btn-pill.active { background: var(--accent); color: #ffffff; border-color: transparent; }
+    .btn-pill.icon { padding: 4px 7px; }
 
-    /* ==================== DESK FLOOR ==================== */
+    /* ==================== DESK FLOOR & PAWPRINTS ==================== */
     .desk-floor {
       position: absolute; left: 0; right: 0; bottom: 0; height: 24px; z-index: 5;
       background: linear-gradient(180deg, var(--shelf-top), transparent);
       border-top: 1.5px solid var(--shelf);
+    }
+    .pawprint {
+      position: absolute; bottom: 11px; z-index: 7; pointer-events: none;
+      font-size: 10px; opacity: 0.45;
+      animation: fadePaw 2.4s ease-out forwards;
+    }
+    @keyframes fadePaw {
+      0% { opacity: 0.48; transform: scale(0.9); }
+      100% { opacity: 0; transform: scale(0.7); }
     }
 
     /* ==================== INTERACTIVE GEEK PROPS ==================== */
@@ -142,19 +151,39 @@
 
     #p-laptop { left: 8%; }
     #p-floppy { left: 26%; }
-    #p-oil    { left: 46%; }
-    #p-coffee { left: 68%; }
+    #p-oil    { left: 45%; }
+    #p-coffee { left: 66%; }
     #p-food   { left: 86%; }
 
-    /* Rolling Yarn Ball Toy */
+    /* Parabolic Rolling Yarn Ball Toy */
     .yarn {
-      position: absolute; bottom: 20px; left: 58%;
-      width: 26px; height: 26px; z-index: 16; cursor: pointer;
-      display: grid; place-items: center; font-size: 20px;
-      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.18));
-      transition: transform 0.12s ease;
+      position: absolute; bottom: 20px; left: 56%;
+      width: 28px; height: 28px; z-index: 24; cursor: pointer;
+      display: grid; place-items: center; font-size: 21px;
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.2));
+      will-change: left, bottom, transform;
     }
-    .yarn:hover { transform: scale(1.18); }
+    .yarn-shadow {
+      position: absolute; bottom: 17px; left: 56%;
+      width: 22px; height: 6px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.18); filter: blur(1.5px);
+      z-index: 10; pointer-events: none; transform: translateX(-50%);
+    }
+
+    /* Laser Pointer Dot */
+    .laser-dot {
+      position: fixed; width: 11px; height: 11px; border-radius: 50%;
+      background: #ef4444;
+      box-shadow: 0 0 8px 3px rgba(239, 68, 68, 0.8), 0 0 18px 6px rgba(239, 68, 68, 0.4);
+      pointer-events: none; z-index: 40; display: none;
+      transform: translate(-50%, -50%);
+    }
+
+    /* Flying Fish Treat */
+    .fish-fly {
+      position: absolute; z-index: 26; pointer-events: none; font-size: 18px;
+      will-change: left, bottom, transform;
+    }
 
     /* ==================== CHIEF CAT SPRITE ==================== */
     .cat-actor {
@@ -170,30 +199,55 @@
       filter: blur(2px); pointer-events: none;
     }
     .cat-img {
-      height: 86px; width: auto; max-width: 128px;
+      height: 86px; width: auto; max-width: 132px;
       object-fit: contain; pointer-events: none;
       filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
       transform-origin: bottom center;
-      transition: transform 0.16s ease;
     }
     .cat-actor.face-left .cat-img { transform: scaleX(-1); }
 
-    /* Subtle real-life animations per state */
-    .cat-actor.st-walk .cat-img { animation: walkBob 0.42s ease-in-out infinite; }
-    .cat-actor.st-walk.face-left .cat-img { animation: walkBobLeft 0.42s ease-in-out infinite; }
+    /* Eating Fish Snack Badge right in front of mouth */
+    .eat-snack {
+      position: absolute; bottom: 4px; right: -16px;
+      font-size: 18px; display: none; pointer-events: none;
+      animation: snackWiggle 0.35s ease-in-out infinite;
+    }
+    .cat-actor.st-eat .eat-snack { display: block; }
+    .cat-actor.st-eat.face-left .eat-snack { right: auto; left: -16px; }
+    @keyframes snackWiggle {
+      0%, 100% { transform: rotate(-10deg) scale(1); }
+      50% { transform: rotate(10deg) scale(0.92); }
+    }
+
+    /* State Animations */
+    .cat-actor.st-walk .cat-img { animation: walkBob 0.36s ease-in-out infinite; }
+    .cat-actor.st-walk.face-left .cat-img { animation: walkBobLeft 0.36s ease-in-out infinite; }
+    .cat-actor.st-walk.has-12 .cat-img { animation: none; }
+    .cat-actor.st-walk.has-12.face-left .cat-img { animation: none; transform: scaleX(-1); }
+
     .cat-actor.st-idle .cat-img { animation: breathe 3s ease-in-out infinite; }
     .cat-actor.st-sleep .cat-img { height: 74px; animation: sleepBreathe 3.4s ease-in-out infinite; }
     .cat-actor.st-code .cat-img { height: 92px; animation: typeBob 0.7s ease-in-out infinite; }
-    .cat-actor.st-play .cat-img { animation: pounce 0.55s ease-in-out infinite; }
+    .cat-actor.st-play .cat-img { animation: pounce 0.52s ease-in-out infinite; }
+    .cat-actor.st-eat .cat-img { height: 78px; animation: eatNibble 0.55s ease-in-out infinite; }
+    .cat-actor.st-eat.face-left .cat-img { height: 78px; animation: eatNibbleLeft 0.55s ease-in-out infinite; }
     .cat-actor.st-tsundere .cat-img { animation: breathe 2.6s ease-in-out infinite; }
 
     @keyframes walkBob {
-      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-      50% { transform: translateY(-5px) rotate(2deg); }
+      0%, 100% { transform: translateY(0) rotate(-2deg) scaleX(1); }
+      50% { transform: translateY(-5px) rotate(2.5deg) scaleX(1.03); }
     }
     @keyframes walkBobLeft {
-      0%, 100% { transform: scaleX(-1) translateY(0) rotate(-1.5deg); }
-      50% { transform: scaleX(-1) translateY(-5px) rotate(2deg); }
+      0%, 100% { transform: scaleX(-1) translateY(0) rotate(-2deg); }
+      50% { transform: scaleX(-1) translateY(-5px) rotate(2.5deg); }
+    }
+    @keyframes eatNibble {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(2px) scale(1.03, 0.97); }
+    }
+    @keyframes eatNibbleLeft {
+      0%, 100% { transform: scaleX(-1) translateY(0) scale(1); }
+      50% { transform: scaleX(-1) translateY(2px) scale(1.03, 0.97); }
     }
     @keyframes breathe {
       0%, 100% { transform: scaleY(1); }
@@ -252,7 +306,7 @@
     <div class="hud">
       <div class="hud-left">
         <div class="status-pill">
-          <span class="live-dot" id="live-dot"></span>
+          <span class="live-dot"></span>
           <span id="status-text">首席监工 · 端坐观察中</span>
         </div>
         <div class="meter-chip" title="饱食度">
@@ -265,8 +319,9 @@
 
       <div class="hud-right">
         <button class="btn-pill" id="btn-pet">🐾 摸猫 <span id="pet-cnt">0</span></button>
-        <button class="btn-pill" id="btn-feed">🐟 喂鱼干</button>
-        <button class="btn-pill" id="btn-toss">🧶 丢球</button>
+        <button class="btn-pill" id="btn-feed">🐟 吃鱼干</button>
+        <button class="btn-pill" id="btn-toss">🧶 抛球</button>
+        <button class="btn-pill" id="btn-laser" title="开启激光笔，鼠标移动逗猫追红点！">🔴 激光笔</button>
         <button class="btn-pill" id="btn-nap">💤 小睡</button>
         <button class="btn-pill icon" id="btn-sound" title="开启/关闭喵喵音效">🔇</button>
         <button class="btn-pill icon" id="btn-theme" title="切换浅色/暗黑模式">🌙</button>
@@ -286,12 +341,16 @@
     <button class="prop" id="p-coffee" data-prop="coffee" title="续命咖啡">
       <span class="prop-ico">☕</span><span class="prop-lbl">续命咖啡</span>
     </button>
-    <button class="prop" id="p-food" data-prop="food" title="给首席监工加餐">
+    <button class="prop" id="p-food" data-prop="food" title="给首席监工吃小鱼干">
       <span class="prop-ico">🍲</span><span class="prop-lbl">小鱼干碗</span>
     </button>
 
-    <!-- ROLLING YARN BALL -->
-    <div class="yarn" id="yarn" title="点我滚毛线球！">🧶</div>
+    <!-- PARABOLIC YARN BALL TOY -->
+    <div class="yarn-shadow" id="yarn-shadow"></div>
+    <div class="yarn" id="yarn" title="点我往上抛毛线球！">🧶</div>
+
+    <!-- LASER POINTER DOT -->
+    <div class="laser-dot" id="laser-dot"></div>
 
     <!-- CHIEF CAT ACTOR -->
     <div class="cat-actor st-idle" id="cat">
@@ -311,10 +370,61 @@
       code: './poses/code.png',
       sleep: './poses/sleep.png',
       play: './poses/play.png',
+      eat: './poses/play.png', // Auto-upgrades to ./poses/eat.png if present
       tsundere: './poses/tsundere.png'
     };
 
-    // Preload all 6 real watercolor poses
+    // Auto-detect optional custom eat.png & 12-frame walk_12.png (4x3 sprite sheet)
+    let walkFrames12 = [];
+    (function probeExtras() {
+      const eatProbe = new Image();
+      eatProbe.onload = () => { POSES.eat = './poses/eat.png'; };
+      eatProbe.src = './poses/eat.png';
+
+      const w12 = new Image();
+      w12.crossOrigin = 'anonymous';
+      w12.onload = () => {
+        const cols = 4, rows = 3;
+        const cw = w12.naturalWidth / cols, ch = w12.naturalHeight / rows;
+        const frames = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const fc = document.createElement('canvas');
+            const outH = 200;
+            const outW = Math.round(outH * (cw / ch));
+            fc.width = outW; fc.height = outH;
+            const g = fc.getContext('2d');
+            g.drawImage(w12, c * cw + 2, r * ch + 2, cw - 4, ch - 4, 0, 0, outW, outH);
+            // Edge flood-fill white background removal
+            const imgData = g.getImageData(0, 0, outW, outH);
+            const d = imgData.data;
+            const vis = new Uint8Array(outW * outH);
+            const q = new Int32Array(outW * outH);
+            let h = 0, t = 0;
+            const isW = i => d[i] > 218 && d[i + 1] > 218 && d[i + 2] > 218;
+            const push = (x, y) => {
+              const p = y * outW + x;
+              if (!vis[p] && isW(p * 4)) { vis[p] = 1; q[t++] = p; }
+            };
+            for (let x = 0; x < outW; x++) { push(x, 0); push(x, outH - 1); }
+            for (let y = 0; y < outH; y++) { push(0, y); push(outW - 1, y); }
+            while (h < t) {
+              const p = q[h++]; d[p * 4 + 3] = 0;
+              const x = p % outW, y = (p - x) / outW;
+              if (x > 0) push(x - 1, y);
+              if (x < outW - 1) push(x + 1, y);
+              if (y > 0) push(x, y - 1);
+              if (y < outH - 1) push(x, y + 1);
+            }
+            g.putImageData(imgData, 0, 0);
+            frames.push(fc.toDataURL('image/webp', 0.9));
+          }
+        }
+        walkFrames12 = frames;
+      };
+      w12.src = './poses/walk_12.png';
+    })();
+
     Object.values(POSES).forEach(src => { const i = new Image(); i.src = src; });
 
     const $ = id => document.getElementById(id);
@@ -324,13 +434,15 @@
     const bubble = $('bubble');
     const statusText = $('status-text');
     const yarnEl = $('yarn');
+    const yarnShadow = $('yarn-shadow');
+    const laserDot = $('laser-dot');
 
     const saved = JSON.parse(localStorage.getItem('chief_cat_v2_stats') || '{}');
     const state = {
-      x: 36,           // percentage 8..92
+      x: 36,
       targetX: 36,
-      dir: 1,          // 1 = right, -1 = left
-      mode: 'idle',    // idle | walk | code | sleep | play | tsundere
+      dir: 1,
+      mode: 'idle',    // idle | walk | code | sleep | play | eat | tsundere
       nextAction: null,
       timer: 4.5,
       food: saved.food ?? 82,
@@ -339,9 +451,17 @@
       rapidPets: 0,
       lastPetTs: 0,
       soundOn: false,
-      yarnX: 58,
+      laserMode: false,
+      // Parabolic Yarn Physics (x in %, y in px above floor)
+      yarnX: 56,
+      yarnY: 0,
       yarnVx: 0,
-      yarnRot: 0
+      yarnVy: 0,
+      yarnRot: 0,
+      yarnInFlight: false,
+      walkAnimIdx: 0,
+      walkAnimAcc: 0,
+      pawAcc: 0
     };
 
     function saveStats() {
@@ -356,9 +476,9 @@
       $('pet-cnt').textContent = state.pets;
     }
 
-    // Gentle Web Audio Meow / Purr Synth
+    // Gentle Web Audio Meow / Purr / Crunch Synth
     let audioCtx = null;
-    function playMeow(type = 'meow') {
+    function playSound(type = 'meow') {
       if (!state.soundOn) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -369,14 +489,21 @@
         if (type === 'purr') {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(110, now);
-          osc.frequency.linearRampToValueAtTime(95, now + 0.28);
+          osc.frequency.linearRampToValueAtTime(92, now + 0.28);
           gain.gain.setValueAtTime(0.06, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
           osc.start(now); osc.stop(now + 0.3);
+        } else if (type === 'crunch') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.08);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.1);
         } else {
           osc.type = 'sine';
           osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+          osc.frequency.exponentialRampToValueAtTime(770, now + 0.08);
           osc.frequency.exponentialRampToValueAtTime(440, now + 0.28);
           gain.gain.setValueAtTime(0.08, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
@@ -403,19 +530,31 @@
       setTimeout(() => el.remove(), 1350);
     }
 
+    function spawnPaw(xPct) {
+      const el = document.createElement('div');
+      el.className = 'pawprint';
+      el.textContent = '🐾';
+      el.style.left = `${xPct.toFixed(1)}%`;
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 2400);
+    }
+
     function setMode(mode, label, duration = 6) {
       state.mode = mode;
       state.timer = duration;
-      catEl.className = `cat-actor st-${mode}` + (state.dir < 0 && (mode === 'walk' || mode === 'play') ? ' face-left' : '');
-      catImg.src = POSES[mode] || POSES.idle;
+      const flip = state.dir < 0 && (mode === 'walk' || mode === 'play' || mode === 'eat');
+      const has12 = mode === 'walk' && walkFrames12.length === 12;
+      catEl.className = `cat-actor st-${mode}${flip ? ' face-left' : ''}${has12 ? ' has-12' : ''}`;
+      catImg.src = has12 ? walkFrames12[state.walkAnimIdx] : (POSES[mode] || POSES.idle);
       statusText.textContent = label;
     }
 
-    function walkTo(targetPct, onArrive) {
+    function walkTo(targetPct, onArrive, speedMult = 1) {
       state.targetX = Math.max(8, Math.min(92, targetPct));
       state.dir = state.targetX >= state.x ? 1 : -1;
+      state.walkSpeed = 13 * speedMult;
       state.nextAction = onArrive || null;
-      setMode('walk', '首席监工 · 优雅巡逻中', 12);
+      setMode('walk', speedMult > 1.3 ? '首席监工 · 全速冲刺中' : '首席监工 · 优雅巡逻中', 12);
     }
 
     // ==================== INTERACTIONS ====================
@@ -432,62 +571,116 @@
         setMode('tsundere', '首席监工 · 傲娇背对你中', 5.5);
         say('哼！喵！（摸够了，别打扰本监工！）', 3.6);
         spawnFx('💢', state.x, 102);
-        playMeow('meow');
+        playSound('meow');
         return;
       }
 
       if (state.mode === 'sleep') {
         say('呼噜噜…（再睡五分钟嘛…）', 2.8);
         spawnFx('💤', state.x, 86);
-        playMeow('purr');
+        playSound('purr');
       } else {
         setMode('idle', '首席监工 · 享受摸头中', 4.5);
         const lines = [
           '咕噜咕噜～（手感不错，准你再摸一下）',
           '喵～（今天代码写完了没？）',
-          '呼噜～（勉强给你加个好运 Buff！）',
+          '呼噜～（给你加个 2027 满分好运 Buff！）',
           '喵呜～（记得多喝水，别只顾着刷手机）'
         ];
         say(lines[state.pets % lines.length]);
         spawnFx('💖', state.x, 98);
-        playMeow('purr');
+        playSound('purr');
       }
     }
 
     catEl.addEventListener('click', petCat);
     $('btn-pet').addEventListener('click', petCat);
 
+    // Eating Dried Fish with Parabolic Treat Toss + Dedicated Eat Pose
     function feedCat() {
-      walkTo(86, () => {
-        state.food = Math.min(100, state.food + 28);
+      const fish = document.createElement('div');
+      fish.className = 'fish-fly';
+      fish.textContent = '🐟';
+      stage.appendChild(fish);
+      const startX = 50, endX = 86;
+      const startT = performance.now();
+      function animFish(now) {
+        const t = Math.min(1, (now - startT) / 520);
+        const x = startX + (endX - startX) * t;
+        const y = 26 + Math.sin(t * Math.PI) * 95;
+        fish.style.left = `${x}%`;
+        fish.style.bottom = `${y}px`;
+        fish.style.transform = `rotate(${t * 360}deg)`;
+        if (t < 1) requestAnimationFrame(animFish);
+        else fish.remove();
+      }
+      requestAnimationFrame(animFish);
+
+      walkTo(84, () => {
+        state.dir = 1;
+        state.food = Math.min(100, state.food + 30);
         state.mood = Math.min(100, state.mood + 10);
         updateMeters(); saveStats();
-        setMode('play', '首席监工 · 咔哧干饭中', 4.5);
-        say('咔哧咔哧～（小鱼干真香！干活更有劲了）', 3.4);
+        setMode('eat', '首席监工 · 咔哧吃小鱼干中', 5.2);
+        say('咔哧咔哧～（小鱼干太香了！干活更有劲！）', 3.6);
         spawnFx('🐟', 86, 78);
-        spawnFx('✨', 86, 98);
-        playMeow('meow');
-      });
+        playSound('crunch');
+        setTimeout(() => { if (state.mode === 'eat') { spawnFx('✨', 85, 92); playSound('crunch'); } }, 900);
+        setTimeout(() => { if (state.mode === 'eat') { spawnFx('💖', 84, 96); playSound('purr'); } }, 1800);
+      }, 1.35);
     }
     $('btn-feed').addEventListener('click', feedCat);
 
+    // Parabolic Upward Yarn Toss Landing at Random Spot!
     function tossYarn() {
-      const goRight = state.yarnX < 50;
-      state.yarnVx = (goRight ? 1 : -1) * (32 + Math.random() * 20);
-      say('喵！！（毛线球别跑！）', 2.4);
-      playMeow('meow');
-      setTimeout(() => {
-        walkTo(state.yarnX, () => {
-          state.mood = Math.min(100, state.mood + 14);
-          updateMeters(); saveStats();
-          setMode('play', '首席监工 · 扑毛线球中', 4.2);
-          spawnFx('🧶', state.x, 96);
-          say('抓住啦喵！（本监工反应还是 0ms 延迟！）', 3.2);
-        });
-      }, 360);
+      // Pick a random landing spot at least 20% away from current yarnX
+      let targetLanding = 12 + Math.random() * 76;
+      if (Math.abs(targetLanding - state.yarnX) < 18) {
+        targetLanding = state.yarnX > 50 ? 14 + Math.random() * 26 : 60 + Math.random() * 26;
+      }
+      const flightSec = 0.72 + Math.random() * 0.25;
+      state.yarnVy = 260 + Math.random() * 90; // launch upward!
+      state.yarnVx = (targetLanding - state.yarnX) / (flightSec * 1.45);
+      state.yarnInFlight = true;
+
+      say('喵！！（球飞上天啦！看我接住！）', 2.4);
+      playSound('meow');
     }
     yarnEl.addEventListener('click', tossYarn);
     $('btn-toss').addEventListener('click', tossYarn);
+
+    // Laser Pointer Toy Mode!
+    $('btn-laser').addEventListener('click', () => {
+      state.laserMode = !state.laserMode;
+      $('btn-laser').classList.toggle('active', state.laserMode);
+      stage.classList.toggle('laser-on', state.laserMode);
+      laserDot.style.display = state.laserMode ? 'block' : 'none';
+      if (state.laserMode) {
+        say('盯——（那个小红点是什么？！别跑！）', 2.8);
+        playSound('meow');
+      } else {
+        say('呼…（小红点消失了，可恶！）', 2.4);
+      }
+    });
+
+    stage.addEventListener('pointermove', e => {
+      if (!state.laserMode) return;
+      laserDot.style.left = `${e.clientX}px`;
+      laserDot.style.top = `${e.clientY}px`;
+      const rect = stage.getBoundingClientRect();
+      const pct = Math.max(8, Math.min(92, ((e.clientX - rect.left) / rect.width) * 100));
+      if (Math.abs(pct - state.x) > 5) {
+        walkTo(pct, () => {
+          setMode('play', '首席监工 · 扑捉红点中', 2.5);
+        }, 1.85);
+      }
+    });
+    stage.addEventListener('pointerleave', () => {
+      if (state.laserMode) laserDot.style.display = 'none';
+    });
+    stage.addEventListener('pointerenter', () => {
+      if (state.laserMode) laserDot.style.display = 'block';
+    });
 
     $('btn-nap').addEventListener('click', () => {
       if (state.mode === 'sleep') {
@@ -503,7 +696,7 @@
     $('btn-sound').addEventListener('click', () => {
       state.soundOn = !state.soundOn;
       $('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
-      if (state.soundOn) playMeow('meow');
+      if (state.soundOn) playSound('meow');
     });
 
     $('btn-theme').addEventListener('click', () => {
@@ -521,7 +714,7 @@
             setMode('code', '首席监工 · 疯狂敲代码中', 8);
             say('哒哒哒…（帮 YU SIR 审完 2027 教案了！）', 3.6);
             spawnFx('</>', 12, 102);
-            playMeow('purr');
+            playSound('purr');
           });
         } else if (type === 'floppy') {
           walkTo(26, () => {
@@ -530,16 +723,16 @@
             spawnFx('💾', 26, 94);
           });
         } else if (type === 'oil') {
-          walkTo(46, () => {
+          walkTo(45, () => {
             setMode('tsundere', '首席监工 · 被风油熏到了', 4.2);
             say('哈嘶！！（风油太冲了！本猫先撤！）', 3.4);
-            spawnFx('💨', 46, 94);
+            spawnFx('💨', 45, 94);
           });
         } else if (type === 'coffee') {
-          walkTo(68, () => {
+          walkTo(66, () => {
             setMode('idle', '首席监工 · 闻咖啡提神中', 5);
             say('喵～（YU SIR 少喝一点咖啡，早点休息！）', 3.6);
-            spawnFx('☕', 68, 94);
+            spawnFx('☕', 66, 94);
           });
         } else if (type === 'food') {
           feedCat();
@@ -547,33 +740,91 @@
       });
     });
 
-    // ==================== AUTONOMOUS REAL-CAT AI LOOP ====================
+    // Time-of-day Greeting
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 11) return '早安喵～（2027 首席监工已打卡上班！）';
+      if (h < 14) return '午安喵～（吃完午饭记得让眼睛休息一下）';
+      if (h < 18) return '下午好喵～（点抛球或激光笔陪我玩吧！）';
+      if (h < 22) return '晚上好喵～（今天有没有做出酷炫作品？）';
+      return '夜深了喵…（YU SIR 和同学们早点睡呀！）';
+    }
+
+    // ==================== MAIN PHYSICS & AI LOOP ====================
     let lastTs = performance.now();
-    let sleepFxTimer = 0;
+    let fxAcc = 0;
 
     function tick(ts) {
-      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      const dt = Math.min(0.08, (ts - lastTs) / 1000);
       lastTs = ts;
 
-      // Natural slow decay of food/mood
-      state.food = Math.max(15, state.food - dt * 0.12);
-      state.mood = Math.max(20, state.mood - dt * 0.08);
+      state.food = Math.max(15, state.food - dt * 0.11);
+      state.mood = Math.max(20, state.mood - dt * 0.07);
 
-      // Yarn ball rolling physics
-      if (Math.abs(state.yarnVx) > 0.2) {
+      // Parabolic Gravity Physics for Yarn Ball
+      if (state.yarnY > 0 || Math.abs(state.yarnVy) > 1 || Math.abs(state.yarnVx) > 0.3) {
+        state.yarnVy -= 680 * dt; // gravity
+        state.yarnY += state.yarnVy * dt;
         state.yarnX += state.yarnVx * dt;
-        state.yarnRot += state.yarnVx * dt * 14;
-        if (state.yarnX < 6) { state.yarnX = 6; state.yarnVx = -state.yarnVx * 0.65; }
-        if (state.yarnX > 94) { state.yarnX = 94; state.yarnVx = -state.yarnVx * 0.65; }
-        state.yarnVx *= Math.pow(0.18, dt);
+        state.yarnRot += state.yarnVx * dt * 16;
+
+        // Wall bounce
+        if (state.yarnX < 6) { state.yarnX = 6; state.yarnVx = -state.yarnVx * 0.6; }
+        if (state.yarnX > 94) { state.yarnX = 94; state.yarnVx = -state.yarnVx * 0.6; }
+
+        // Floor bounce
+        if (state.yarnY <= 0) {
+          state.yarnY = 0;
+          if (Math.abs(state.yarnVy) > 55) {
+            state.yarnVy = -state.yarnVy * 0.48;
+            state.yarnVx *= 0.78;
+          } else {
+            state.yarnVy = 0;
+            state.yarnVx *= Math.pow(0.08, dt);
+            if (state.yarnInFlight && Math.abs(state.yarnVx) < 3) {
+              state.yarnInFlight = false;
+              state.yarnVx = 0;
+              // Cat runs over to where the yarn landed!
+              walkTo(state.yarnX, () => {
+                state.mood = Math.min(100, state.mood + 14);
+                updateMeters(); saveStats();
+                setMode('play', '首席监工 · 扑住毛线球！', 4.2);
+                spawnFx('🧶', state.x, 96);
+                say('抓到啦喵！（落点预判 100% 精准！）', 3.2);
+              }, 1.55);
+            }
+          }
+        }
         yarnEl.style.left = `${state.yarnX.toFixed(2)}%`;
-        yarnEl.style.transform = `rotate(${state.yarnRot.toFixed(0)}deg)`;
+        yarnEl.style.bottom = `${(20 + state.yarnY).toFixed(1)}px`;
+        yarnEl.style.transform = `translateX(-50%) rotate(${state.yarnRot.toFixed(0)}deg)`;
+        yarnShadow.style.left = `${state.yarnX.toFixed(2)}%`;
+        const shScale = Math.max(0.35, 1 - state.yarnY / 150);
+        yarnShadow.style.transform = `translateX(-50%) scale(${shScale.toFixed(2)})`;
       }
 
-      // Movement
+      // Cat Walk & 12-Frame Sprite Cycling + Pawprints
       if (state.mode === 'walk') {
         const diff = state.targetX - state.x;
-        const step = 11.5 * dt; // calm, unhurried cat stroll
+        const step = (state.walkSpeed || 13) * dt;
+
+        // 12-frame walk sprite cycle if available
+        if (walkFrames12.length === 12) {
+          state.walkAnimAcc += dt * (state.walkSpeed > 18 ? 16 : 12);
+          if (state.walkAnimAcc >= 1) {
+            state.walkAnimIdx = (state.walkAnimIdx + Math.floor(state.walkAnimAcc)) % 12;
+            state.walkAnimAcc %= 1;
+            catImg.src = walkFrames12[state.walkAnimIdx];
+          }
+        }
+
+        // Cute fading pawprints along floor
+        state.pawAcc += dt;
+        if (state.pawAcc > 0.38) {
+          state.pawAcc = 0;
+          spawnPaw(state.x);
+        }
+
         if (Math.abs(diff) <= step) {
           state.x = state.targetX;
           catEl.style.left = `${state.x.toFixed(2)}%`;
@@ -589,32 +840,25 @@
           catEl.style.left = `${state.x.toFixed(2)}%`;
         }
       } else {
-        // Periodic cute sleep/code particles
-        sleepFxTimer += dt;
-        if (state.mode === 'sleep' && sleepFxTimer > 2.4) {
-          sleepFxTimer = 0;
-          spawnFx('💤', state.x + 3, 76);
-        } else if (state.mode === 'code' && sleepFxTimer > 2.2) {
-          sleepFxTimer = 0;
-          spawnFx('</>', state.x - 2, 98);
-        }
+        fxAcc += dt;
+        if (state.mode === 'sleep' && fxAcc > 2.4) { fxAcc = 0; spawnFx('💤', state.x + 3, 76); }
+        else if (state.mode === 'code' && fxAcc > 2.2) { fxAcc = 0; spawnFx('</>', state.x - 2, 98); }
+        else if (state.mode === 'eat' && fxAcc > 1.1) { fxAcc = 0; spawnFx('✨', state.x + 2, 74); }
 
-        // Autonomous real-cat decisions (mostly chill, occasionally stroll)
-        state.timer -= dt;
-        if (state.timer <= 0) {
-          const r = Math.random();
-          if (r < 0.34) {
-            setMode('idle', '首席监工 · 端坐发呆中', 6 + Math.random() * 5);
-          } else if (r < 0.56) {
-            setMode('sleep', '首席监工 · 四脚朝天打盹中', 9 + Math.random() * 6);
-          } else if (r < 0.74) {
-            walkTo(12, () => {
-              setMode('code', '首席监工 · 认真写代码中', 7 + Math.random() * 4);
-              say('喵～（检查同学们今天交作业了没…）', 3);
-            });
-          } else {
-            const randX = 16 + Math.random() * 68;
-            walkTo(randX);
+        if (!state.laserMode) {
+          state.timer -= dt;
+          if (state.timer <= 0) {
+            const r = Math.random();
+            if (r < 0.32) setMode('idle', '首席监工 · 端坐发呆中', 6 + Math.random() * 5);
+            else if (r < 0.54) setMode('sleep', '首席监工 · 四脚朝天打盹中', 9 + Math.random() * 6);
+            else if (r < 0.72) {
+              walkTo(12, () => {
+                setMode('code', '首席监工 · 认真写代码中', 7 + Math.random() * 4);
+                say('喵～（检查同学们今天交作业了没…）', 3);
+              });
+            } else {
+              walkTo(14 + Math.random() * 72);
+            }
           }
         }
       }
@@ -625,7 +869,10 @@
     // Boot
     updateMeters();
     catEl.style.left = `${state.x}%`;
-    setTimeout(() => say('喵～（2027 首席监工上线！点我或道具互动吧）', 4), 700);
+    yarnEl.style.left = `${state.yarnX}%`;
+    yarnEl.style.transform = 'translateX(-50%)';
+    yarnShadow.style.left = `${state.yarnX}%`;
+    setTimeout(() => say(getGreeting(), 4), 700);
     requestAnimationFrame(tick);
   </script>
 </body>

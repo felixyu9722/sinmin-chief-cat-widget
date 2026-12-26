@@ -3,574 +3,630 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>首席监工 · 奶牛猫巡逻互动条</title>
+  <title>首席监工 · 新民独中电脑资讯社互动挂件</title>
   <style>
     :root, [data-theme="light"] {
-      --bg: #fdfcf7;
-      --border: #e5e0d3;
-      --floor: #d6cfc0;
+      --bg-1: #fffdf7;
+      --bg-2: #f6efe0;
+      --border: #e5dbc7;
+      --shelf: #d9ccb4;
+      --shelf-top: #eee5d3;
       --text: #1e293b;
       --muted: #64748b;
-      --pill-bg: #ffffff;
-      --pill-border: #dfd8c8;
+      --pill-bg: rgba(255, 255, 255, 0.88);
+      --pill-border: #dfd4be;
+      --accent: #0d9488;
+      --accent-soft: rgba(13, 148, 136, 0.12);
       --bubble-bg: #0f3d3e;
       --bubble-text: #f8fafc;
-      --accent: #0d9488;
-      --prop-opacity: 0.72;
+      --bar-bg: #e2e8f0;
+      --glow: rgba(251, 191, 36, 0.16);
     }
     [data-theme="dark"] {
-      --bg: #111827;
-      --border: rgba(148, 163, 184, 0.22);
-      --floor: rgba(56, 189, 248, 0.35);
+      --bg-1: #111a2e;
+      --bg-2: #0a101d;
+      --border: rgba(148, 163, 184, 0.24);
+      --shelf: rgba(56, 189, 248, 0.34);
+      --shelf-top: rgba(30, 41, 59, 0.6);
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --pill-bg: rgba(30, 41, 59, 0.85);
-      --pill-border: rgba(148, 163, 184, 0.25);
+      --pill-bg: rgba(30, 41, 59, 0.86);
+      --pill-border: rgba(148, 163, 184, 0.26);
+      --accent: #22d3ee;
+      --accent-soft: rgba(34, 211, 238, 0.14);
       --bubble-bg: #0d9488;
       --bubble-text: #ffffff;
-      --accent: #22d3ee;
-      --prop-opacity: 0.85;
+      --bar-bg: rgba(255, 255, 255, 0.14);
+      --glow: rgba(34, 211, 238, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: transparent;
+      width: 100%; height: 100%; overflow: hidden; background: transparent;
       font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
     }
 
     .stage {
-      width: 100%;
-      height: 100vh;
-      min-height: 120px;
-      background: var(--bg);
+      width: 100%; height: 100vh; min-height: 152px;
+      background:
+        radial-gradient(circle at 12% 16%, var(--glow) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 100%);
       border: 1.5px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       position: relative;
       overflow: hidden;
       user-select: none;
-      transition: background 0.25s ease, border-color 0.25s ease;
+      transition: background 0.3s ease, border-color 0.3s ease;
     }
-
-    /* Subtle dot grid texture */
     .stage::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: radial-gradient(var(--floor) 1px, transparent 1px);
-      background-size: 20px 20px;
-      opacity: 0.22;
-      pointer-events: none;
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(var(--shelf) 1px, transparent 1px);
+      background-size: 24px 24px; opacity: 0.28;
     }
 
-    /* Top bar: title + compact pills */
+    /* ==================== TOP HUD ==================== */
     .hud {
-      position: absolute;
-      top: 8px;
-      left: 12px;
-      right: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 20;
+      position: absolute; top: 10px; left: 14px; right: 14px; z-index: 30;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px;
       pointer-events: none;
     }
+    .hud-left, .hud-right {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px; pointer-events: auto;
+    }
 
-    .title-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text);
-      background: var(--pill-bg);
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--pill-bg); backdrop-filter: blur(8px);
       border: 1px solid var(--pill-border);
-      padding: 3px 10px;
-      border-radius: 999px;
-      pointer-events: auto;
+      padding: 4px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
-    .title-chip .dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 6px #10b981;
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.7; }
     }
 
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      pointer-events: auto;
+    .meter-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--pill-bg); border: 1px solid var(--pill-border);
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; color: var(--muted);
     }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--text);
-      background: var(--pill-bg);
+    .bar { width: 32px; height: 5px; border-radius: 999px; background: var(--bar-bg); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .bf-food { background: linear-gradient(90deg, #f59e0b, #fb923c); }
+    .bf-mood { background: linear-gradient(90deg, #ec4899, #10b981); }
+
+    .btn-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 999px;
+      background: var(--pill-bg); backdrop-filter: blur(8px);
       border: 1px solid var(--pill-border);
-      padding: 3px 9px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-family: inherit;
-      transition: transform 0.12s ease, border-color 0.15s ease;
+      color: var(--text); font-size: 11.4px; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: all 0.14s ease;
     }
-    .pill:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-pill:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+    .btn-pill:active { transform: scale(0.96); }
+    .btn-pill.icon { padding: 4px 8px; }
 
-    /* Floor Track */
-    .floor-line {
-      position: absolute;
-      bottom: 18px;
-      left: 14px;
-      right: 14px;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--floor) 8%, var(--floor) 92%, transparent);
-      border-radius: 2px;
+    /* ==================== DESK FLOOR ==================== */
+    .desk-floor {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 24px; z-index: 5;
+      background: linear-gradient(180deg, var(--shelf-top), transparent);
+      border-top: 1.5px solid var(--shelf);
     }
 
-    /* Background Mini Desk Props (echoing YU SIR's Gear Kit!) */
-    .props {
-      position: absolute;
-      bottom: 19px;
-      left: 0;
-      right: 0;
-      display: flex;
-      justify-content: space-around;
-      align-items: flex-end;
-      padding: 0 6%;
-      pointer-events: none;
-      opacity: var(--prop-opacity);
-      font-size: 16px;
+    /* ==================== INTERACTIVE GEEK PROPS ==================== */
+    .prop {
+      position: absolute; bottom: 18px; z-index: 12;
+      background: none; border: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-family: inherit; transition: transform 0.16s ease;
     }
-    .prop-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      font-size: 10px;
-      color: var(--muted);
-      font-weight: 700;
-      gap: 1px;
-    }
-    .prop-item .em { font-size: 17px; filter: saturate(0.9); }
-
-    /* Paw Prints Trail */
-    .paw {
-      position: absolute;
-      bottom: 16px;
-      font-size: 10px;
-      opacity: 0.55;
-      pointer-events: none;
-      animation: pawFade 2.6s ease forwards;
-      z-index: 3;
-    }
-    @keyframes pawFade {
-      0% { opacity: 0.55; transform: scale(0.95); }
-      100% { opacity: 0; transform: scale(0.75); }
+    .prop:hover { transform: translateY(-4px) scale(1.08); }
+    .prop:active { transform: scale(0.95); }
+    .prop-ico { font-size: 21px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.14)); }
+    .prop-lbl {
+      font-size: 10px; font-weight: 800; color: var(--muted);
+      background: var(--pill-bg); border: 1px solid var(--pill-border);
+      padding: 0 6px; border-radius: 999px; white-space: nowrap;
     }
 
-    /* Floating Reactions */
-    .fx {
-      position: absolute;
-      font-size: 14px;
-      font-weight: 800;
-      pointer-events: none;
-      z-index: 18;
-      animation: floatUp 1.3s ease-out forwards;
+    #p-laptop { left: 8%; }
+    #p-floppy { left: 26%; }
+    #p-oil    { left: 46%; }
+    #p-coffee { left: 68%; }
+    #p-food   { left: 86%; }
+
+    /* Rolling Yarn Ball Toy */
+    .yarn {
+      position: absolute; bottom: 20px; left: 58%;
+      width: 26px; height: 26px; z-index: 16; cursor: pointer;
+      display: grid; place-items: center; font-size: 20px;
+      filter: drop-shadow(0 3px 4px rgba(0,0,0,0.18));
+      transition: transform 0.12s ease;
     }
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(0.9); }
-      100% { opacity: 0; transform: translateY(-38px) scale(1.15); }
+    .yarn:hover { transform: scale(1.18); }
+
+    /* ==================== CHIEF CAT SPRITE ==================== */
+    .cat-actor {
+      position: absolute; bottom: 18px; left: 36%;
+      z-index: 20; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center;
+      transform: translateX(-50%);
+      will-change: left;
+    }
+    .cat-shadow {
+      position: absolute; bottom: -2px; width: 64px; height: 10px;
+      border-radius: 50%; background: rgba(15, 23, 42, 0.16);
+      filter: blur(2px); pointer-events: none;
+    }
+    .cat-img {
+      height: 86px; width: auto; max-width: 128px;
+      object-fit: contain; pointer-events: none;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
+      transform-origin: bottom center;
+      transition: transform 0.16s ease;
+    }
+    .cat-actor.face-left .cat-img { transform: scaleX(-1); }
+
+    /* Subtle real-life animations per state */
+    .cat-actor.st-walk .cat-img { animation: walkBob 0.42s ease-in-out infinite; }
+    .cat-actor.st-walk.face-left .cat-img { animation: walkBobLeft 0.42s ease-in-out infinite; }
+    .cat-actor.st-idle .cat-img { animation: breathe 3s ease-in-out infinite; }
+    .cat-actor.st-sleep .cat-img { height: 74px; animation: sleepBreathe 3.4s ease-in-out infinite; }
+    .cat-actor.st-code .cat-img { height: 92px; animation: typeBob 0.7s ease-in-out infinite; }
+    .cat-actor.st-play .cat-img { animation: pounce 0.55s ease-in-out infinite; }
+    .cat-actor.st-tsundere .cat-img { animation: breathe 2.6s ease-in-out infinite; }
+
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+    @keyframes walkBobLeft {
+      0%, 100% { transform: scaleX(-1) translateY(0) rotate(-1.5deg); }
+      50% { transform: scaleX(-1) translateY(-5px) rotate(2deg); }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(1.025); }
+    }
+    @keyframes sleepBreathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03, 0.97); }
+    }
+    @keyframes typeBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    @keyframes pounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(4deg); }
     }
 
     /* Speech Bubble */
     .bubble {
-      position: absolute;
-      bottom: 84px;
-      left: 50%;
-      transform: translateX(-50%) scale(0.9);
-      background: var(--bubble-bg);
-      color: var(--bubble-text);
-      padding: 6px 13px;
-      border-radius: 12px;
-      font-size: 12.2px;
-      font-weight: 700;
-      white-space: nowrap;
-      max-width: 90vw;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 25;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-    .bubble.show {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
+      position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%) scale(0.92);
+      background: var(--bubble-bg); color: var(--bubble-text);
+      padding: 5px 12px; border-radius: 12px;
+      font-size: 11.5px; font-weight: 700; white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
     .bubble::after {
-      content: "";
-      position: absolute;
-      bottom: -5px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 5px 5px 0 5px;
-      border-style: solid;
-      border-color: var(--bubble-bg) transparent transparent transparent;
+      content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px;
+      border: 5px solid transparent; border-top-color: var(--bubble-bg);
+    }
+    .bubble.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    /* Floating FX Particles */
+    .fx {
+      position: absolute; z-index: 28; pointer-events: none;
+      font-size: 14px; font-weight: 800;
+      animation: floatUp 1.3s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      100% { opacity: 0; transform: translateY(-42px) scale(1.15); }
     }
 
-    /* ==================== THE COW CAT ACTOR ==================== */
-    .cat-actor {
-      position: absolute;
-      bottom: 14px;
-      left: 40px;
-      width: 92px;
-      height: 70px;
-      cursor: pointer;
-      z-index: 10;
-      will-change: left, transform;
-      transform-origin: center bottom;
+    @media (max-width: 640px) {
+      .meter-chip { display: none; }
+      .prop-lbl { display: none; }
+      .cat-img { height: 74px; }
     }
-
-    .cat-flip {
-      width: 100%;
-      height: 100%;
-      transition: transform 0.18s ease;
-    }
-    .cat-actor.face-left .cat-flip { transform: scaleX(-1); }
-
-    .cat-svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-      filter: drop-shadow(0 3px 3px rgba(15, 23, 42, 0.16));
-    }
-
-    /* Animations: Walking */
-    .cat-actor.walking .body-bob {
-      animation: bodyBob 0.42s ease-in-out infinite;
-    }
-    .cat-actor.walking .leg-a {
-      transform-box: fill-box;
-      transform-origin: top center;
-      animation: legSwingA 0.42s ease-in-out infinite;
-    }
-    .cat-actor.walking .leg-b {
-      transform-box: fill-box;
-      transform-origin: top center;
-      animation: legSwingB 0.42s ease-in-out infinite;
-    }
-    .cat-actor.walking .tail-wag {
-      transform-box: fill-box;
-      transform-origin: right bottom;
-      animation: tailWag 0.9s ease-in-out infinite;
-    }
-
-    /* Animations: Happy Petted */
-    .cat-actor.happy .body-bob {
-      animation: happyHop 0.35s ease-in-out 2;
-    }
-    .cat-actor.happy .tail-wag {
-      transform-box: fill-box;
-      transform-origin: right bottom;
-      animation: tailWagFast 0.25s ease-in-out infinite;
-    }
-
-    /* Animations: Sleeping */
-    .cat-actor.sleeping .body-bob {
-      animation: breathe 2.2s ease-in-out infinite;
-      transform-origin: center bottom;
-    }
-    .cat-actor.sleeping .eyes-open { opacity: 0; }
-    .cat-actor.sleeping .eyes-closed { opacity: 1; }
-    .eyes-closed { opacity: 0; }
-
-    /* Blinking while awake */
-    .cat-actor:not(.sleeping) .eye-blink {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: blinkEye 4.6s infinite;
-    }
-
-    @keyframes bodyBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
-    @keyframes legSwingA { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
-    @keyframes legSwingB { 0%,100% { transform: rotate(18deg); } 50% { transform: rotate(-18deg); } }
-    @keyframes tailWag { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(14deg); } }
-    @keyframes tailWagFast { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(22deg); } }
-    @keyframes happyHop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-    @keyframes breathe { 0%,100% { transform: scaleY(0.86) translateY(8px); } 50% { transform: scaleY(0.92) translateY(6px); } }
-    @keyframes blinkEye { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
   </style>
 </head>
 <body>
+  <div class="stage" id="stage">
+    <!-- TOP HUD -->
+    <div class="hud">
+      <div class="hud-left">
+        <div class="status-pill">
+          <span class="live-dot" id="live-dot"></span>
+          <span id="status-text">首席监工 · 端坐观察中</span>
+        </div>
+        <div class="meter-chip" title="饱食度">
+          🐟 <div class="bar"><div class="bar-fill bf-food" id="bar-food" style="width:82%"></div></div>
+        </div>
+        <div class="meter-chip" title="心情值">
+          💖 <div class="bar"><div class="bar-fill bf-mood" id="bar-mood" style="width:88%"></div></div>
+        </div>
+      </div>
 
-<div class="stage" id="stage">
-  <!-- Top HUD -->
-  <div class="hud">
-    <div class="title-chip">
-      <span class="dot"></span>
-      <span>首席监工巡逻中 · 点我互动</span>
+      <div class="hud-right">
+        <button class="btn-pill" id="btn-pet">🐾 摸猫 <span id="pet-cnt">0</span></button>
+        <button class="btn-pill" id="btn-feed">🐟 喂鱼干</button>
+        <button class="btn-pill" id="btn-toss">🧶 丢球</button>
+        <button class="btn-pill" id="btn-nap">💤 小睡</button>
+        <button class="btn-pill icon" id="btn-sound" title="开启/关闭喵喵音效">🔇</button>
+        <button class="btn-pill icon" id="btn-theme" title="切换浅色/暗黑模式">🌙</button>
+      </div>
     </div>
-    <div class="controls">
-      <span class="pill" id="pet-count" onclick="petCat()">🐾 摸猫 0</span>
-      <button class="pill" id="sleep-btn" onclick="toggleSleep()">💤 小睡</button>
-      <button class="pill" id="snd-btn" onclick="toggleSound()">🔇</button>
-      <button class="pill" id="theme-btn" onclick="toggleTheme()">🌙</button>
+
+    <!-- INTERACTIVE GEEK PROPS -->
+    <button class="prop" id="p-laptop" data-prop="laptop" title="让首席监工敲代码">
+      <span class="prop-ico">💻</span><span class="prop-lbl">&lt;/&gt; 监工台</span>
+    </button>
+    <button class="prop" id="p-floppy" data-prop="floppy" title="1.44MB 古董软盘">
+      <span class="prop-ico">💾</span><span class="prop-lbl">1.44MB</span>
+    </button>
+    <button class="prop" id="p-oil" data-prop="oil" title="YU SIR 的风油精">
+      <span class="prop-ico">🧴</span><span class="prop-lbl">风油</span>
+    </button>
+    <button class="prop" id="p-coffee" data-prop="coffee" title="续命咖啡">
+      <span class="prop-ico">☕</span><span class="prop-lbl">续命咖啡</span>
+    </button>
+    <button class="prop" id="p-food" data-prop="food" title="给首席监工加餐">
+      <span class="prop-ico">🍲</span><span class="prop-lbl">小鱼干碗</span>
+    </button>
+
+    <!-- ROLLING YARN BALL -->
+    <div class="yarn" id="yarn" title="点我滚毛线球！">🧶</div>
+
+    <!-- CHIEF CAT ACTOR -->
+    <div class="cat-actor st-idle" id="cat">
+      <div class="bubble" id="bubble">喵～（新民独中 2027 监工就位！）</div>
+      <img class="cat-img" id="cat-img" src="./poses/idle.png" alt="首席监工奶牛猫" />
+      <div class="cat-shadow"></div>
     </div>
+
+    <!-- DESK SHELF -->
+    <div class="desk-floor"></div>
   </div>
 
-  <!-- YU SIR Desk Props along the floor -->
-  <div class="props">
-    <div class="prop-item"><span class="em">💻</span><span>&lt;/&gt;</span></div>
-    <div class="prop-item"><span class="em">💾</span><span>1.44MB</span></div>
-    <div class="prop-item"><span class="em">🧴</span><span>风油</span></div>
-    <div class="prop-item"><span class="em">☕</span><span>续命咖啡</span></div>
-    <div class="prop-item"><span class="em">🎙️</span><span>开麦</span></div>
-  </div>
+  <script>
+    const POSES = {
+      idle: './poses/idle.png',
+      walk: './poses/walk.png',
+      code: './poses/code.png',
+      sleep: './poses/sleep.png',
+      play: './poses/play.png',
+      tsundere: './poses/tsundere.png'
+    };
 
-  <!-- Floor line -->
-  <div class="floor-line"></div>
+    // Preload all 6 real watercolor poses
+    Object.values(POSES).forEach(src => { const i = new Image(); i.src = src; });
 
-  <!-- Floating Speech Bubble -->
-  <div class="bubble" id="bubble">喵～ 欢迎来到 YU SIR 的电脑资讯教学总站！</div>
+    const $ = id => document.getElementById(id);
+    const stage = $('stage');
+    const catEl = $('cat');
+    const catImg = $('cat-img');
+    const bubble = $('bubble');
+    const statusText = $('status-text');
+    const yarnEl = $('yarn');
 
-  <!-- Animated Cow Cat SVG ("首席监工" wearing glasses!) -->
-  <div class="cat-actor walking" id="cat" onclick="petCat()" title="点击摸摸首席监工！">
-    <div class="cat-flip">
-      <svg class="cat-svg" viewBox="0 0 110 80" xmlns="http://www.w3.org/2000/svg">
-        <!-- Back Tail -->
-        <path class="tail-wag" d="M24 50 C 8 44, 6 24, 18 20 C 21 19, 23 22, 20 25 C 14 29, 16 40, 28 45 Z" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
-        <circle cx="18" cy="22" r="3" fill="#ffffff"/>
+    const saved = JSON.parse(localStorage.getItem('chief_cat_v2_stats') || '{}');
+    const state = {
+      x: 36,           // percentage 8..92
+      targetX: 36,
+      dir: 1,          // 1 = right, -1 = left
+      mode: 'idle',    // idle | walk | code | sleep | play | tsundere
+      nextAction: null,
+      timer: 4.5,
+      food: saved.food ?? 82,
+      mood: saved.mood ?? 88,
+      pets: saved.pets ?? 0,
+      rapidPets: 0,
+      lastPetTs: 0,
+      soundOn: false,
+      yarnX: 58,
+      yarnVx: 0,
+      yarnRot: 0
+    };
 
-        <!-- Back Legs (Layer B) -->
-        <rect class="leg-b" x="28" y="54" width="9" height="17" rx="4.5" fill="#1e293b"/>
-        <ellipse class="leg-b" cx="32.5" cy="69" rx="5.2" ry="3.2" fill="#ffffff" stroke="#1e293b" stroke-width="1"/>
-        <rect class="leg-b" x="56" y="54" width="9" height="17" rx="4.5" fill="#1e293b"/>
-        <ellipse class="leg-b" cx="60.5" cy="69" rx="5.2" ry="3.2" fill="#ffffff" stroke="#1e293b" stroke-width="1"/>
-
-        <!-- Body Group -->
-        <g class="body-bob">
-          <!-- Torso (White base + Black tuxedo saddle) -->
-          <ellipse cx="47" cy="49" rx="25" ry="15" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
-          <path d="M26 43 C 30 33, 52 31, 63 40 C 56 47, 36 52, 25 49 Z" fill="#1e293b"/>
-          <circle cx="44" cy="45" r="5" fill="#1e293b"/>
-
-          <!-- Front Legs (Layer A) -->
-          <rect class="leg-a" x="34" y="55" width="9.5" height="17" rx="4.7" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-          <rect class="leg-a" x="62" y="55" width="9.5" height="17" rx="4.7" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/>
-
-          <!-- Head Group -->
-          <g transform="translate(64, 15)">
-            <!-- Ears -->
-            <polygon points="4,16 1,1 14,9" fill="#1e293b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
-            <polygon points="6,13 4,5 12,10" fill="#fda4af"/>
-            <polygon points="22,10 34,1 32,16" fill="#1e293b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round"/>
-            <polygon points="24,10 31,5 29,13" fill="#fda4af"/>
-
-            <!-- Face (White + Tuxedo cow mask) -->
-            <ellipse cx="18" cy="21" rx="18.5" ry="16" fill="#ffffff" stroke="#1e293b" stroke-width="1.8"/>
-            <path d="M1 19 C 3 6, 15 5, 16 16 C 12 19, 6 20, 1 19 Z" fill="#1e293b"/>
-            <path d="M21 16 C 22 5, 33 6, 35 19 C 30 20, 25 19, 21 16 Z" fill="#1e293b"/>
-
-            <!-- Open Eyes + Blink -->
-            <g class="eyes-open eye-blink">
-              <circle cx="11.5" cy="20" r="3.1" fill="#eab308" stroke="#0f172a" stroke-width="0.9"/>
-              <circle cx="12" cy="20" r="1.6" fill="#0f172a"/>
-              <circle cx="10.8" cy="18.8" r="0.8" fill="#ffffff"/>
-              <circle cx="24.5" cy="20" r="3.1" fill="#eab308" stroke="#0f172a" stroke-width="0.9"/>
-              <circle cx="25" cy="20" r="1.6" fill="#0f172a"/>
-              <circle cx="23.8" cy="18.8" r="0.8" fill="#ffffff"/>
-            </g>
-
-            <!-- Closed Sleeping Eyes -->
-            <g class="eyes-closed" stroke="#0f172a" stroke-width="1.8" fill="none" stroke-linecap="round">
-              <path d="M8.5 21 Q 11.5 24 14.5 21"/>
-              <path d="M21.5 21 Q 24.5 24 27.5 21"/>
-            </g>
-
-            <!-- Signature YU SIR Glasses! -->
-            <g fill="none" stroke="#334155" stroke-width="1.3">
-              <rect x="6.5" y="16" width="10" height="8" rx="3"/>
-              <rect x="19.5" y="16" width="10" height="8" rx="3"/>
-              <line x1="16.5" y1="20" x2="19.5" y2="20"/>
-              <line x1="1" y1="18.5" x2="6.5" y2="19.5"/>
-              <line x1="29.5" y1="19.5" x2="35" y2="18.5"/>
-            </g>
-
-            <!-- Nose & Cute Mouth -->
-            <polygon points="16.2,24.5 19.8,24.5 18,26.8" fill="#fb7185"/>
-            <path d="M18 26.8 Q 16 29.5 13.5 27.5 M18 26.8 Q 20 29.5 22.5 27.5" stroke="#1e293b" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-
-            <!-- Whiskers -->
-            <g stroke="#475569" stroke-width="0.9" stroke-linecap="round">
-              <line x1="-2" y1="24" x2="7" y2="25"/>
-              <line x1="-1" y1="28" x2="7" y2="27"/>
-              <line x1="29" y1="25" x2="38" y2="24"/>
-              <line x1="29" y1="27" x2="37" y2="28"/>
-            </g>
-          </g>
-        </g>
-      </svg>
-    </div>
-  </div>
-</div>
-
-<script>
-  const TIPS = [
-    '喵～ 写作业记得随时 Ctrl + S，避免“人生蓝屏”！',
-    '水瓶拧紧放桌下地面，远离电脑主机哦 💧',
-    '先自己思考 10 分钟，再带草稿聪明问 AI 🧠',
-    '离开电脑室前：登出账号 → 正常关机 → 椅子推进桌底！',
-    '遇到奇怪的“免费领皮肤 / TNG 红包”链接，一律不点！',
-    '20-20-20 护眼法：每 20 分钟远眺 20 秒，保护双眼 👀',
-    'AI 会一本正经胡编（幻觉），记得回课本核对！',
-    'Learn · Build · Ship —— 动手做出来才是最酷的！',
-    '遇到代码报错别慌，读懂红字行号就能修好它 💻',
-    '记得保持静音，有问题举手找 YU Sir 就好 🐾',
-    '本喵巡逻中：今天也要把想法变成真实作品哦 ✨',
-    '疲惫了？涂点风油、喝杯温水、伸个懒腰再战！'
-  ];
-
-  const stage = document.getElementById('stage');
-  const cat = document.getElementById('cat');
-  const bubble = document.getElementById('bubble');
-
-  let posX = 30;
-  let dir = 1; // 1 right, -1 left
-  let speed = 1.05;
-  let mode = 'walking'; // walking | happy | sleeping
-  let petCount = Number(localStorage.getItem('sinmin_cat_pets') || 0);
-  let soundOn = false;
-  let bubbleTimer = null;
-  let pawCooldown = 0;
-  let zzzCooldown = 0;
-  let audioCtx = null;
-
-  document.getElementById('pet-count').textContent = `🐾 摸猫 ${petCount}`;
-
-  function applyTheme(t) {
-    document.documentElement.setAttribute('data-theme', t);
-    document.getElementById('theme-btn').textContent = t === 'dark' ? '☀️' : '🌙';
-    localStorage.setItem('sinmin_cat_theme', t);
-  }
-  function toggleTheme() {
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-  }
-  applyTheme(localStorage.getItem('sinmin_cat_theme') || 'light');
-
-  function toggleSound() {
-    soundOn = !soundOn;
-    document.getElementById('snd-btn').textContent = soundOn ? '🔊' : '🔇';
-  }
-  function playMeow() {
-    if (!soundOn) return;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(520, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(780, audioCtx.currentTime + 0.12);
-      osc.frequency.exponentialRampToValueAtTime(480, audioCtx.currentTime + 0.28);
-      g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
-      osc.connect(g); g.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.32);
-    } catch (e) {}
-  }
-
-  function setMode(m) {
-    mode = m;
-    cat.classList.remove('walking', 'happy', 'sleeping');
-    cat.classList.add(m);
-    document.getElementById('sleep-btn').textContent = m === 'sleeping' ? '🚶 巡逻' : '💤 小睡';
-  }
-
-  function showBubble(text, ms = 3600) {
-    bubble.textContent = text;
-    updateBubblePos();
-    bubble.classList.add('show');
-    clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
-  }
-
-  function updateBubblePos() {
-    const sw = stage.clientWidth;
-    const center = posX + 46;
-    const clamped = Math.max(120, Math.min(sw - 120, center));
-    bubble.style.left = clamped + 'px';
-  }
-
-  function spawnFx(emoji, xOff = 46, yBottom = 64) {
-    const el = document.createElement('span');
-    el.className = 'fx';
-    el.textContent = emoji;
-    el.style.left = (posX + xOff + (Math.random() - 0.5) * 20) + 'px';
-    el.style.bottom = yBottom + 'px';
-    stage.appendChild(el);
-    setTimeout(() => el.remove(), 1350);
-  }
-
-  function spawnPaw() {
-    const el = document.createElement('span');
-    el.className = 'paw';
-    el.textContent = '🐾';
-    el.style.left = (posX + (dir === 1 ? 16 : 64)) + 'px';
-    stage.appendChild(el);
-    setTimeout(() => el.remove(), 2600);
-  }
-
-  function petCat() {
-    petCount++;
-    localStorage.setItem('sinmin_cat_pets', petCount);
-    document.getElementById('pet-count').textContent = `🐾 摸猫 ${petCount}`;
-    playMeow();
-    spawnFx('💖', 46, 62);
-    spawnFx('✨', 28, 56);
-    const tip = TIPS[Math.floor(Math.random() * TIPS.length)];
-    showBubble(tip, 3800);
-    setMode('happy');
-    setTimeout(() => { if (mode === 'happy') setMode('walking'); }, 1800);
-  }
-
-  function toggleSleep() {
-    if (mode === 'sleeping') {
-      setMode('walking');
-      showBubble('伸个懒腰，继续巡逻电脑室！🐾', 2400);
-    } else {
-      setMode('sleeping');
-      showBubble('Zzz... 首席监工打盹中，别忘了 Ctrl+S 哦～', 3000);
+    function saveStats() {
+      localStorage.setItem('chief_cat_v2_stats', JSON.stringify({
+        food: Math.round(state.food), mood: Math.round(state.mood), pets: state.pets
+      }));
     }
-  }
 
-  // Main Animation Loop
-  function tick() {
-    const maxX = Math.max(40, stage.clientWidth - 108);
-    if (mode === 'walking') {
-      posX += dir * speed;
-      if (posX >= maxX) {
-        posX = maxX; dir = -1; cat.classList.add('face-left');
-      } else if (posX <= 12) {
-        posX = 12; dir = 1; cat.classList.remove('face-left');
+    function updateMeters() {
+      $('bar-food').style.width = `${Math.max(5, Math.min(100, state.food))}%`;
+      $('bar-mood').style.width = `${Math.max(5, Math.min(100, state.mood))}%`;
+      $('pet-cnt').textContent = state.pets;
+    }
+
+    // Gentle Web Audio Meow / Purr Synth
+    let audioCtx = null;
+    function playMeow(type = 'meow') {
+      if (!state.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        if (type === 'purr') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(110, now);
+          osc.frequency.linearRampToValueAtTime(95, now + 0.28);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+          osc.frequency.exponentialRampToValueAtTime(440, now + 0.28);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.32);
+        }
+      } catch (e) {}
+    }
+
+    let bubbleTimer = null;
+    function say(text, sec = 3.2) {
+      bubble.textContent = text;
+      bubble.classList.add('show');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => bubble.classList.remove('show'), sec * 1000);
+    }
+
+    function spawnFx(emoji, xPct = state.x, yPx = 92) {
+      const el = document.createElement('div');
+      el.className = 'fx';
+      el.textContent = emoji;
+      el.style.left = `calc(${xPct}% + ${(Math.random() * 28 - 14).toFixed(0)}px)`;
+      el.style.bottom = `${yPx}px`;
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 1350);
+    }
+
+    function setMode(mode, label, duration = 6) {
+      state.mode = mode;
+      state.timer = duration;
+      catEl.className = `cat-actor st-${mode}` + (state.dir < 0 && (mode === 'walk' || mode === 'play') ? ' face-left' : '');
+      catImg.src = POSES[mode] || POSES.idle;
+      statusText.textContent = label;
+    }
+
+    function walkTo(targetPct, onArrive) {
+      state.targetX = Math.max(8, Math.min(92, targetPct));
+      state.dir = state.targetX >= state.x ? 1 : -1;
+      state.nextAction = onArrive || null;
+      setMode('walk', '首席监工 · 优雅巡逻中', 12);
+    }
+
+    // ==================== INTERACTIONS ====================
+    function petCat() {
+      const now = Date.now();
+      state.rapidPets = (now - state.lastPetTs < 2400) ? state.rapidPets + 1 : 1;
+      state.lastPetTs = now;
+      state.pets++;
+      state.mood = Math.min(100, state.mood + 6);
+      updateMeters(); saveStats();
+
+      if (state.rapidPets >= 5) {
+        state.rapidPets = 0;
+        setMode('tsundere', '首席监工 · 傲娇背对你中', 5.5);
+        say('哼！喵！（摸够了，别打扰本监工！）', 3.6);
+        spawnFx('💢', state.x, 102);
+        playMeow('meow');
+        return;
       }
-      cat.style.left = posX + 'px';
-      pawCooldown++;
-      if (pawCooldown > 36) { pawCooldown = 0; spawnPaw(); }
-    } else if (mode === 'sleeping') {
-      zzzCooldown++;
-      if (zzzCooldown > 65) { zzzCooldown = 0; spawnFx('Zzz', 60, 56); }
+
+      if (state.mode === 'sleep') {
+        say('呼噜噜…（再睡五分钟嘛…）', 2.8);
+        spawnFx('💤', state.x, 86);
+        playMeow('purr');
+      } else {
+        setMode('idle', '首席监工 · 享受摸头中', 4.5);
+        const lines = [
+          '咕噜咕噜～（手感不错，准你再摸一下）',
+          '喵～（今天代码写完了没？）',
+          '呼噜～（勉强给你加个好运 Buff！）',
+          '喵呜～（记得多喝水，别只顾着刷手机）'
+        ];
+        say(lines[state.pets % lines.length]);
+        spawnFx('💖', state.x, 98);
+        playMeow('purr');
+      }
     }
-    if (bubble.classList.contains('show')) updateBubblePos();
+
+    catEl.addEventListener('click', petCat);
+    $('btn-pet').addEventListener('click', petCat);
+
+    function feedCat() {
+      walkTo(86, () => {
+        state.food = Math.min(100, state.food + 28);
+        state.mood = Math.min(100, state.mood + 10);
+        updateMeters(); saveStats();
+        setMode('play', '首席监工 · 咔哧干饭中', 4.5);
+        say('咔哧咔哧～（小鱼干真香！干活更有劲了）', 3.4);
+        spawnFx('🐟', 86, 78);
+        spawnFx('✨', 86, 98);
+        playMeow('meow');
+      });
+    }
+    $('btn-feed').addEventListener('click', feedCat);
+
+    function tossYarn() {
+      const goRight = state.yarnX < 50;
+      state.yarnVx = (goRight ? 1 : -1) * (32 + Math.random() * 20);
+      say('喵！！（毛线球别跑！）', 2.4);
+      playMeow('meow');
+      setTimeout(() => {
+        walkTo(state.yarnX, () => {
+          state.mood = Math.min(100, state.mood + 14);
+          updateMeters(); saveStats();
+          setMode('play', '首席监工 · 扑毛线球中', 4.2);
+          spawnFx('🧶', state.x, 96);
+          say('抓住啦喵！（本监工反应还是 0ms 延迟！）', 3.2);
+        });
+      }, 360);
+    }
+    yarnEl.addEventListener('click', tossYarn);
+    $('btn-toss').addEventListener('click', tossYarn);
+
+    $('btn-nap').addEventListener('click', () => {
+      if (state.mode === 'sleep') {
+        setMode('idle', '首席监工 · 伸懒腰醒来', 4.5);
+        say('哈欠～（好吧，继续起来监工！）');
+      } else {
+        setMode('sleep', '首席监工 · 四脚朝天打盹中', 14);
+        say('Zzz…（别吵，本监工在后台编译中…）', 3.4);
+        spawnFx('💤', state.x, 86);
+      }
+    });
+
+    $('btn-sound').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      $('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
+      if (state.soundOn) playMeow('meow');
+    });
+
+    $('btn-theme').addEventListener('click', () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+      $('btn-theme').textContent = dark ? '🌙' : '☀️';
+    });
+
+    // Click Geek Desk Props
+    document.querySelectorAll('.prop').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const type = btn.dataset.prop;
+        if (type === 'laptop') {
+          walkTo(12, () => {
+            setMode('code', '首席监工 · 疯狂敲代码中', 8);
+            say('哒哒哒…（帮 YU SIR 审完 2027 教案了！）', 3.6);
+            spawnFx('</>', 12, 102);
+            playMeow('purr');
+          });
+        } else if (type === 'floppy') {
+          walkTo(26, () => {
+            setMode('play', '首席监工 · 研究古董软盘', 4.8);
+            say('嗅嗅～（1.44MB！比我一顿猫粮还小喵！）', 3.6);
+            spawnFx('💾', 26, 94);
+          });
+        } else if (type === 'oil') {
+          walkTo(46, () => {
+            setMode('tsundere', '首席监工 · 被风油熏到了', 4.2);
+            say('哈嘶！！（风油太冲了！本猫先撤！）', 3.4);
+            spawnFx('💨', 46, 94);
+          });
+        } else if (type === 'coffee') {
+          walkTo(68, () => {
+            setMode('idle', '首席监工 · 闻咖啡提神中', 5);
+            say('喵～（YU SIR 少喝一点咖啡，早点休息！）', 3.6);
+            spawnFx('☕', 68, 94);
+          });
+        } else if (type === 'food') {
+          feedCat();
+        }
+      });
+    });
+
+    // ==================== AUTONOMOUS REAL-CAT AI LOOP ====================
+    let lastTs = performance.now();
+    let sleepFxTimer = 0;
+
+    function tick(ts) {
+      const dt = Math.min(0.1, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      // Natural slow decay of food/mood
+      state.food = Math.max(15, state.food - dt * 0.12);
+      state.mood = Math.max(20, state.mood - dt * 0.08);
+
+      // Yarn ball rolling physics
+      if (Math.abs(state.yarnVx) > 0.2) {
+        state.yarnX += state.yarnVx * dt;
+        state.yarnRot += state.yarnVx * dt * 14;
+        if (state.yarnX < 6) { state.yarnX = 6; state.yarnVx = -state.yarnVx * 0.65; }
+        if (state.yarnX > 94) { state.yarnX = 94; state.yarnVx = -state.yarnVx * 0.65; }
+        state.yarnVx *= Math.pow(0.18, dt);
+        yarnEl.style.left = `${state.yarnX.toFixed(2)}%`;
+        yarnEl.style.transform = `rotate(${state.yarnRot.toFixed(0)}deg)`;
+      }
+
+      // Movement
+      if (state.mode === 'walk') {
+        const diff = state.targetX - state.x;
+        const step = 11.5 * dt; // calm, unhurried cat stroll
+        if (Math.abs(diff) <= step) {
+          state.x = state.targetX;
+          catEl.style.left = `${state.x.toFixed(2)}%`;
+          if (state.nextAction) {
+            const fn = state.nextAction;
+            state.nextAction = null;
+            fn();
+          } else {
+            setMode('idle', '首席监工 · 端坐观察中', 6 + Math.random() * 5);
+          }
+        } else {
+          state.x += Math.sign(diff) * step;
+          catEl.style.left = `${state.x.toFixed(2)}%`;
+        }
+      } else {
+        // Periodic cute sleep/code particles
+        sleepFxTimer += dt;
+        if (state.mode === 'sleep' && sleepFxTimer > 2.4) {
+          sleepFxTimer = 0;
+          spawnFx('💤', state.x + 3, 76);
+        } else if (state.mode === 'code' && sleepFxTimer > 2.2) {
+          sleepFxTimer = 0;
+          spawnFx('</>', state.x - 2, 98);
+        }
+
+        // Autonomous real-cat decisions (mostly chill, occasionally stroll)
+        state.timer -= dt;
+        if (state.timer <= 0) {
+          const r = Math.random();
+          if (r < 0.34) {
+            setMode('idle', '首席监工 · 端坐发呆中', 6 + Math.random() * 5);
+          } else if (r < 0.56) {
+            setMode('sleep', '首席监工 · 四脚朝天打盹中', 9 + Math.random() * 6);
+          } else if (r < 0.74) {
+            walkTo(12, () => {
+              setMode('code', '首席监工 · 认真写代码中', 7 + Math.random() * 4);
+              say('喵～（检查同学们今天交作业了没…）', 3);
+            });
+          } else {
+            const randX = 16 + Math.random() * 68;
+            walkTo(randX);
+          }
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    // Boot
+    updateMeters();
+    catEl.style.left = `${state.x}%`;
+    setTimeout(() => say('喵～（2027 首席监工上线！点我或道具互动吧）', 4), 700);
     requestAnimationFrame(tick);
-  }
-
-  // Initial friendly greeting
-  setTimeout(() => showBubble('喵～ 我是首席监工！点我抽一条 2027 小提醒 🐾', 3800), 700);
-  tick();
-</script>
-
+  </script>
 </body>
 </html>

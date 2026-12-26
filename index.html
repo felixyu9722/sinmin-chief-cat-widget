@@ -155,18 +155,19 @@
     #p-coffee { left: 66%; }
     #p-food   { left: 86%; }
 
-    /* Parabolic Rolling Yarn Ball Toy */
+    /* Parabolic Rolling Yarn Ball Toy (matching red watercolor yarn ball size) */
     .yarn {
       position: absolute; bottom: 20px; left: 56%;
-      width: 28px; height: 28px; z-index: 24; cursor: pointer;
-      display: grid; place-items: center; font-size: 21px;
-      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.2));
+      width: 30px; height: 30px; z-index: 24; cursor: pointer;
+      display: grid; place-items: center;
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,0.22));
       will-change: left, bottom, transform;
     }
+    .yarn svg { width: 30px; height: 30px; overflow: visible; }
     .yarn-shadow {
       position: absolute; bottom: 17px; left: 56%;
-      width: 22px; height: 6px; border-radius: 50%;
-      background: rgba(15, 23, 42, 0.18); filter: blur(1.5px);
+      width: 26px; height: 7px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.2); filter: blur(1.5px);
       z-index: 10; pointer-events: none; transform: translateX(-50%);
     }
 
@@ -231,7 +232,8 @@
     .cat-actor.st-play .cat-img { height: 108px; animation: pounce 0.52s ease-in-out infinite; }
     .cat-actor.st-play_yarn .cat-img { height: 108px; animation: pounce 0.48s ease-in-out infinite; }
     .cat-actor.st-play_yarn.face-left .cat-img { height: 108px; animation: pounceLeft 0.48s ease-in-out infinite; }
-    .cat-actor.st-groom .cat-img { height: 106px; animation: groomBob 0.75s ease-in-out infinite; }
+    .cat-actor.st-groom .cat-img { height: 124px; animation: groomBob 0.75s ease-in-out infinite; }
+    .cat-actor.st-groom .bubble { bottom: 130px; }
     .cat-actor.st-eat .cat-img { height: 92px; animation: eatNibble 0.55s ease-in-out infinite; }
     .cat-actor.st-eat.face-left .cat-img { height: 92px; animation: eatNibbleLeft 0.55s ease-in-out infinite; }
     .cat-actor.st-tsundere .cat-img { height: 106px; animation: breathe 2.6s ease-in-out infinite; }
@@ -357,9 +359,28 @@
       <span class="prop-ico">🍲</span><span class="prop-lbl">小鱼干碗</span>
     </button>
 
-    <!-- PARABOLIC YARN BALL TOY -->
+    <!-- PARABOLIC RED YARN BALL TOY -->
     <div class="yarn-shadow" id="yarn-shadow"></div>
-    <div class="yarn" id="yarn" title="点我往上抛毛线球！">🧶</div>
+    <div class="yarn" id="yarn" title="点我往上抛红毛线球！">
+      <svg viewBox="0 0 36 36">
+        <defs>
+          <radialGradient id="redYarnGrad" cx="35%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#fb7185" />
+            <stop offset="65%" stop-color="#e11d48" />
+            <stop offset="100%" stop-color="#9f1239" />
+          </radialGradient>
+          <clipPath id="yarnClip"><circle cx="18" cy="18" r="14.5" /></clipPath>
+        </defs>
+        <path d="M29 27 Q35 31 34 23" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="18" cy="18" r="14.5" fill="url(#redYarnGrad)" stroke="#4c0519" stroke-width="1.5" />
+        <g clip-path="url(#yarnClip)" fill="none" stroke-linecap="round">
+          <path d="M5 13 Q18 22 31 12" stroke="rgba(255,228,230,0.62)" stroke-width="1.8" />
+          <path d="M4 20 Q18 28 32 18" stroke="rgba(255,228,230,0.55)" stroke-width="1.7" />
+          <path d="M12 4 Q22 18 11 32" stroke="rgba(136,19,55,0.55)" stroke-width="1.7" />
+          <path d="M20 4 Q28 18 19 32" stroke="rgba(136,19,55,0.5)" stroke-width="1.6" />
+        </g>
+      </svg>
+    </div>
 
     <!-- LASER POINTER DOT -->
     <div class="laser-dot" id="laser-dot"></div>

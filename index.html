@@ -199,7 +199,7 @@
       filter: blur(2px); pointer-events: none;
     }
     .cat-img {
-      height: 86px; width: auto; max-width: 132px;
+      height: 94px; width: auto; max-width: 240px;
       object-fit: contain; pointer-events: none;
       filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.15));
       transform-origin: bottom center;
@@ -220,18 +220,20 @@
     }
 
     /* State Animations */
-    .cat-actor.st-walk .cat-img { animation: walkBob 0.36s ease-in-out infinite; }
-    .cat-actor.st-walk.face-left .cat-img { animation: walkBobLeft 0.36s ease-in-out infinite; }
-    .cat-actor.st-walk.has-12 .cat-img { animation: none; }
-    .cat-actor.st-walk.has-12.face-left .cat-img { animation: none; transform: scaleX(-1); }
+    .cat-actor.st-walk .cat-img { height: 92px; animation: walkBob 0.36s ease-in-out infinite; }
+    .cat-actor.st-walk.face-left .cat-img { height: 92px; animation: walkBobLeft 0.36s ease-in-out infinite; }
+    .cat-actor.st-walk.has-12 .cat-img { height: 92px; animation: none; }
+    .cat-actor.st-walk.has-12.face-left .cat-img { height: 92px; animation: none; transform: scaleX(-1); }
 
-    .cat-actor.st-idle .cat-img { animation: breathe 3s ease-in-out infinite; }
-    .cat-actor.st-sleep .cat-img { height: 74px; animation: sleepBreathe 3.4s ease-in-out infinite; }
-    .cat-actor.st-code .cat-img { height: 92px; animation: typeBob 0.7s ease-in-out infinite; }
-    .cat-actor.st-play .cat-img { animation: pounce 0.52s ease-in-out infinite; }
-    .cat-actor.st-eat .cat-img { height: 78px; animation: eatNibble 0.55s ease-in-out infinite; }
-    .cat-actor.st-eat.face-left .cat-img { height: 78px; animation: eatNibbleLeft 0.55s ease-in-out infinite; }
-    .cat-actor.st-tsundere .cat-img { animation: breathe 2.6s ease-in-out infinite; }
+    .cat-actor.st-idle .cat-img { height: 94px; animation: breathe 3s ease-in-out infinite; }
+    .cat-actor.st-sleep .cat-img { height: 80px; animation: sleepBreathe 3.4s ease-in-out infinite; }
+    .cat-actor.st-code .cat-img { height: 98px; animation: typeBob 0.7s ease-in-out infinite; }
+    .cat-actor.st-play .cat-img { height: 94px; animation: pounce 0.52s ease-in-out infinite; }
+    .cat-actor.st-play_yarn .cat-img { height: 94px; animation: pounce 0.48s ease-in-out infinite; }
+    .cat-actor.st-play_yarn.face-left .cat-img { height: 94px; animation: pounceLeft 0.48s ease-in-out infinite; }
+    .cat-actor.st-eat .cat-img { height: 88px; animation: eatNibble 0.55s ease-in-out infinite; }
+    .cat-actor.st-eat.face-left .cat-img { height: 88px; animation: eatNibbleLeft 0.55s ease-in-out infinite; }
+    .cat-actor.st-tsundere .cat-img { height: 94px; animation: breathe 2.6s ease-in-out infinite; }
 
     @keyframes walkBob {
       0%, 100% { transform: translateY(0) rotate(-2deg) scaleX(1); }
@@ -263,7 +265,11 @@
     }
     @keyframes pounce {
       0%, 100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-7px) rotate(4deg); }
+      50% { transform: translateY(-6px) rotate(3.5deg); }
+    }
+    @keyframes pounceLeft {
+      0%, 100% { transform: scaleX(-1) translateY(0) rotate(0deg); }
+      50% { transform: scaleX(-1) translateY(-6px) rotate(3.5deg); }
     }
 
     /* Speech Bubble */
@@ -370,7 +376,8 @@
       code: './poses/code.png',
       sleep: './poses/sleep.png',
       play: './poses/play.png',
-      eat: './poses/play.png', // Auto-upgrades to ./poses/eat.png if present
+      play_yarn: './poses/play_yarn.png',
+      eat: './poses/eat.png',
       tsundere: './poses/tsundere.png'
     };
 
@@ -417,7 +424,26 @@
               if (y < outH - 1) push(x, y + 1);
             }
             g.putImageData(imgData, 0, 0);
-            frames.push(fc.toDataURL('image/webp', 0.9));
+            // Tight-trim transparent bounding box so the walking cat is full-size & consistent!
+            let minX = outW, maxX = 0, minY = outH, maxY = 0, found = false;
+            for (let y = 0; y < outH; y++) {
+              for (let x = 0; x < outW; x++) {
+                if (d[(y * outW + x) * 4 + 3] > 20) {
+                  if (x < minX) minX = x; if (x > maxX) maxX = x;
+                  if (y < minY) minY = y; if (y > maxY) maxY = y;
+                  found = true;
+                }
+              }
+            }
+            if (found) {
+              const tw = maxX - minX + 1, th = maxY - minY + 1;
+              const tc = document.createElement('canvas');
+              tc.width = tw; tc.height = th;
+              tc.getContext('2d').drawImage(fc, minX, minY, tw, th, 0, 0, tw, th);
+              frames.push(tc.toDataURL('image/webp', 0.9));
+            } else {
+              frames.push(fc.toDataURL('image/webp', 0.9));
+            }
           }
         }
         walkFrames12 = frames;
@@ -542,11 +568,16 @@
     function setMode(mode, label, duration = 6) {
       state.mode = mode;
       state.timer = duration;
-      const flip = state.dir < 0 && (mode === 'walk' || mode === 'play' || mode === 'eat');
+      const flip = state.dir < 0 && (mode === 'walk' || mode === 'play' || mode === 'play_yarn' || mode === 'eat');
       const has12 = mode === 'walk' && walkFrames12.length === 12;
       catEl.className = `cat-actor st-${mode}${flip ? ' face-left' : ''}${has12 ? ' has-12' : ''}`;
       catImg.src = has12 ? walkFrames12[state.walkAnimIdx] : (POSES[mode] || POSES.idle);
       statusText.textContent = label;
+      // Hide floor yarn while cat is hugging/playing with it in its paws!
+      const holding = mode === 'play_yarn';
+      yarnEl.style.opacity = holding ? '0' : '1';
+      yarnEl.style.pointerEvents = holding ? 'none' : 'auto';
+      yarnShadow.style.opacity = holding ? '0' : '1';
     }
 
     function walkTo(targetPct, onArrive, speedMult = 1) {
@@ -784,13 +815,14 @@
             if (state.yarnInFlight && Math.abs(state.yarnVx) < 3) {
               state.yarnInFlight = false;
               state.yarnVx = 0;
-              // Cat runs over to where the yarn landed!
+              // Cat runs over to where the yarn landed and holds/plays with it!
               walkTo(state.yarnX, () => {
                 state.mood = Math.min(100, state.mood + 14);
                 updateMeters(); saveStats();
-                setMode('play', '首席监工 · 扑住毛线球！', 4.2);
-                spawnFx('🧶', state.x, 96);
-                say('抓到啦喵！（落点预判 100% 精准！）', 3.2);
+                setMode('play_yarn', '首席监工 · 抱着毛线球玩耍中！', 5.2);
+                spawnFx('🧶', state.x, 102);
+                spawnFx('💖', state.x, 96);
+                say('抓到啦喵！（抱紧毛线球玩一会儿～）', 3.4);
               }, 1.55);
             }
           }

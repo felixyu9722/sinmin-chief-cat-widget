@@ -225,15 +225,16 @@
     .cat-actor.st-walk.has-12 .cat-img { height: 92px; animation: none; }
     .cat-actor.st-walk.has-12.face-left .cat-img { height: 92px; animation: none; transform: scaleX(-1); }
 
-    .cat-actor.st-idle .cat-img { height: 94px; animation: breathe 3s ease-in-out infinite; }
-    .cat-actor.st-sleep .cat-img { height: 80px; animation: sleepBreathe 3.4s ease-in-out infinite; }
-    .cat-actor.st-code .cat-img { height: 98px; animation: typeBob 0.7s ease-in-out infinite; }
-    .cat-actor.st-play .cat-img { height: 94px; animation: pounce 0.52s ease-in-out infinite; }
-    .cat-actor.st-play_yarn .cat-img { height: 94px; animation: pounce 0.48s ease-in-out infinite; }
-    .cat-actor.st-play_yarn.face-left .cat-img { height: 94px; animation: pounceLeft 0.48s ease-in-out infinite; }
-    .cat-actor.st-eat .cat-img { height: 88px; animation: eatNibble 0.55s ease-in-out infinite; }
-    .cat-actor.st-eat.face-left .cat-img { height: 88px; animation: eatNibbleLeft 0.55s ease-in-out infinite; }
-    .cat-actor.st-tsundere .cat-img { height: 94px; animation: breathe 2.6s ease-in-out infinite; }
+    .cat-actor.st-idle .cat-img { height: 108px; animation: breathe 3s ease-in-out infinite; }
+    .cat-actor.st-sleep .cat-img { height: 84px; animation: sleepBreathe 3.4s ease-in-out infinite; }
+    .cat-actor.st-code .cat-img { height: 106px; animation: typeBob 0.7s ease-in-out infinite; }
+    .cat-actor.st-play .cat-img { height: 108px; animation: pounce 0.52s ease-in-out infinite; }
+    .cat-actor.st-play_yarn .cat-img { height: 108px; animation: pounce 0.48s ease-in-out infinite; }
+    .cat-actor.st-play_yarn.face-left .cat-img { height: 108px; animation: pounceLeft 0.48s ease-in-out infinite; }
+    .cat-actor.st-groom .cat-img { height: 106px; animation: groomBob 0.75s ease-in-out infinite; }
+    .cat-actor.st-eat .cat-img { height: 92px; animation: eatNibble 0.55s ease-in-out infinite; }
+    .cat-actor.st-eat.face-left .cat-img { height: 92px; animation: eatNibbleLeft 0.55s ease-in-out infinite; }
+    .cat-actor.st-tsundere .cat-img { height: 106px; animation: breathe 2.6s ease-in-out infinite; }
 
     @keyframes walkBob {
       0%, 100% { transform: translateY(0) rotate(-2deg) scaleX(1); }
@@ -272,9 +273,13 @@
       50% { transform: scaleX(-1) translateY(-6px) rotate(3.5deg); }
     }
 
+    @keyframes groomBob {
+      0%, 100% { transform: rotate(0deg) scaleY(1); }
+      50% { transform: rotate(-2.5deg) scaleY(0.98); }
+    }
     /* Speech Bubble */
     .bubble {
-      position: absolute; bottom: 96px; left: 50%; transform: translateX(-50%) scale(0.92);
+      position: absolute; bottom: 114px; left: 50%; transform: translateX(-50%) scale(0.92);
       background: var(--bubble-bg); color: var(--bubble-text);
       padding: 5px 12px; border-radius: 12px;
       font-size: 11.5px; font-weight: 700; white-space: nowrap;
@@ -329,6 +334,7 @@
         <button class="btn-pill" id="btn-toss">🧶 抛球</button>
         <button class="btn-pill" id="btn-laser" title="开启激光笔，鼠标移动逗猫追红点！">🔴 激光笔</button>
         <button class="btn-pill" id="btn-nap">💤 小睡</button>
+        <button class="btn-pill" id="btn-groom" title="高抬后腿理毛敷衍模式">🍗 理毛</button>
         <button class="btn-pill icon" id="btn-sound" title="开启/关闭喵喵音效">🔇</button>
         <button class="btn-pill icon" id="btn-theme" title="切换浅色/暗黑模式">🌙</button>
       </div>
@@ -377,6 +383,7 @@
       sleep: './poses/sleep.png',
       play: './poses/play.png',
       play_yarn: './poses/play_yarn.png',
+      groom: './poses/groom.png',
       eat: './poses/eat.png',
       tsundere: './poses/tsundere.png'
     };
@@ -724,6 +731,18 @@
       }
     });
 
+    $('btn-groom').addEventListener('click', () => {
+      setMode('groom', '首席监工 · 抬腿理毛敷衍中', 7.5);
+      const lines = [
+        '舔舔…（嗯嗯知道了，我在听呢，真的在听…）',
+        '舔舔…（喔，好厉害喔，继续继续…）',
+        '舔舔…（忙着洗脚呢，作业放桌上吧…）'
+      ];
+      say(lines[Math.floor(Math.random() * lines.length)], 3.8);
+      spawnFx('✨', state.x, 96);
+      playSound('purr');
+    });
+
     $('btn-sound').addEventListener('click', () => {
       state.soundOn = !state.soundOn;
       $('btn-sound').textContent = state.soundOn ? '🔊' : '🔇';
@@ -881,9 +900,12 @@
           state.timer -= dt;
           if (state.timer <= 0) {
             const r = Math.random();
-            if (r < 0.32) setMode('idle', '首席监工 · 端坐发呆中', 6 + Math.random() * 5);
-            else if (r < 0.54) setMode('sleep', '首席监工 · 四脚朝天打盹中', 9 + Math.random() * 6);
-            else if (r < 0.72) {
+            if (r < 0.26) setMode('idle', '首席监工 · 端坐发呆中', 6 + Math.random() * 5);
+            else if (r < 0.44) setMode('sleep', '首席监工 · 四脚朝天打盹中', 9 + Math.random() * 6);
+            else if (r < 0.60) {
+              setMode('groom', '首席监工 · 抬腿理毛敷衍中', 7 + Math.random() * 4);
+              say('舔舔…（嗯嗯我在听，代码写得挺好，真的在听…）', 3.6);
+            } else if (r < 0.78) {
               walkTo(12, () => {
                 setMode('code', '首席监工 · 认真写代码中', 7 + Math.random() * 4);
                 say('喵～（检查同学们今天交作业了没…）', 3);
